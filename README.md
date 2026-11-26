@@ -1,29 +1,25 @@
-# Cayetana Villas · Sitio web interactivo
+# Cayetana · Lotes frente al lago
 
-Sitio comercial de Cayetana Villas (Barú, Cartagena) construido a partir del *Book Comercial V2*.
+Sitio comercial de Cayetana (Barú, Cartagena) enfocado en los 130 lotes de la Etapa 2.
 
-## Lo que incluye
-- **Maqueta virtual** con los 190 lotes reales extraídos del plano del brochure (polígonos, número, área, tipología y frente al agua):
-  - **Plano 2D** con pan/zoom táctil, colores por estado (disponible/reservado/vendido) o por tipología, tooltips y amenidades.
-  - **Maqueta 3D** (Three.js): lotes extruidos, villas, palmeras, día/atardecer/noche y "simular proyecto construido".
-  - **Lista** ordenable y filtros por etapa, tipología, estado, frente al agua y precio máximo.
-- **Panel de lote** con resumen, **recorrido 3D de la villa sobre la forma real del lote** (ciclo solar, cámaras, interior), renders y plan de pagos. Enlace directo `#lote-45`, compartir y favoritos con comparador.
-- **Configurador 3D** de las tipologías Savina, Eivissa y Macarella (acabados, hora del día, captura).
-- **Simulador de inversión** (cuotas, renta corta, patrimonio a 10 años) y moneda COP/USD/EUR.
-- **Concierge** conversacional que consulta la disponibilidad (listo para conectar a un LLM desde un backend).
-- Agenda de visitas (presencial / tour 3D en vivo / llamada), WhatsApp, sonido ambiente, animaciones de scroll.
+Publicado en https://cayetana-villas.vercel.app (proyecto `cayetana-villas` en Vercel, rama `cayetana`).
+
+## Contenido
+- **Plano de lotes:** los polígonos reales de los lotes sobre el plano del brochure, con zoom táctil, estados (disponible / reservado / vendido) y filtros por tipo, disponibilidad y frente al lago.
+- **Listado** ordenable junto al plano y **detalle de cada lote**: precio COP/USD, plan de pagos (separación + 48 cuotas) y ubicación. Enlace directo: `/#lote-72`.
+- Tipos de lote Aqua, Vista y Altezza; qué incluye el lote; ubicación; calculadora de cuotas; avance de obra; equipo; formulario de contacto y WhatsApp.
 
 ## Desarrollo
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # genera dist/ (sitio estático)
+npm run build    # genera dist/
 ```
 
-## Operación comercial
-- **Disponibilidad**: hoy es una simulación determinística (`src/store.js`). El modo asesor (`?asesor` en la URL) permite cambiar el estado de cada lote con un clic y exportar el JSON; para producción, conectar `lots[].status` a un CRM/API.
-- **Contacto**: editar `src/config.js` (correo, WhatsApp, TRM). El formulario abre el correo prellenado; conectar a un endpoint/CRM para captura automática.
-- **Datos de lotes**: `src/data/masterplan.json` (coordenadas en px del plano de 3600×2989, escala 5,15 px/m).
+## Operación
+- **Disponibilidad:** hoy es una simulación (`src/store.js`). Con `?asesor` en la URL, cada clic en un lote cambia su estado y se puede exportar el JSON. Para producción, conectar `lots[].status` a un CRM/API.
+- **Contacto y TRM:** `src/config.js` (correo, número de WhatsApp, TRM).
+- **Datos de lotes:** `src/data/masterplan.json` (plano de 3600×2989 px, escala 5,15 px/m).
+- **Desactivar el sitio temporalmente:** en `vercel.json` usar `"framework": null`, `"installCommand": "echo off"` y `"buildCommand": "rm -rf dist && mkdir -p dist && cp offline/404.html dist/404.html"`. Todas las rutas responderán 404.
 
 > Imágenes, renders y planos ilustrativos. Precios de referencia sujetos a cotización.
-
