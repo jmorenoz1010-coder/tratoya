@@ -139,8 +139,8 @@ export function createMasterplan2D(root, { onSelect, onHover, money }) {
     if (el.classList?.contains('lot')) {
       const l = lots.find(q => q.n === +el.dataset.n);
       if (hov !== l) { hov?._poly.classList.remove('hover'); hov = l; el.classList.add('hover'); onHover?.(l); }
-      tip.innerHTML = `<b>${l.kind === 'villa' ? 'Villa' : 'Lote'} ${l.id}</b><span>${l.t} · ${l.a} m²${l.w ? ' · Frente al agua' : ''}</span>
-        <strong>${l.status === 'vendido' ? '—' : 'Desde ' + money(l.price)}</strong><i style="--c:${STATUS[l.status].color}">${STATUS[l.status].label}</i>`;
+      tip.innerHTML = `<b>Lote ${l.id}</b><span>${l.t} · ${l.a} m²${l.w ? ' · frente al lago' : ''}</span>
+        ${l.status === 'vendido' ? '' : `<strong>${money(l.price)}</strong>`}<i style="--c:${STATUS[l.status].color}">${STATUS[l.status].label}</i>`;
       placeTip(e);
     } else if (el.classList?.contains('amen')) {
       showAmen(el, e);

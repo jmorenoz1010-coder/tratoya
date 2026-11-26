@@ -27,6 +27,3 @@ npm run build    # genera dist/ (sitio estático)
 
 > Imágenes, renders y planos ilustrativos. Precios de referencia sujetos a cotización.
 
-## Estado: DESACTIVADO TEMPORALMENTE
-El `vercel.json` publica solo `offline/404.html` (todas las rutas responden 404). Para reactivar el sitio, restaurar en `vercel.json`:
-`"framework": "vite"`, `"installCommand": "npm ci"`, `"buildCommand": "npm run build"`.
