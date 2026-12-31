@@ -1,22 +1,29 @@
 # Admisiones 2027 · IE Parque Heredia (Cartagena)
 
-Prototipo de consulta de admisión. Vite sin framework + una función de Vercel (`api/consulta.js`).
+Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-admisiones`).
 
     npm install
-    npm run dev      # incluye /api/consulta
-    npm test         # la regla de admisión
+    npm run dev
+    npm test         # la lectura del Excel
     npm run build
+
+**Este repositorio es público: nunca subir aquí listados de estudiantes ni la clave de carga.**
 
 ## Cómo funciona
 - **Validación:** número de documento + primer apellido del estudiante (sin importar tildes ni mayúsculas). El documento es único, así que hermanos, gemelos u homónimos no se cruzan. Si falla cualquiera de los dos datos, la respuesta es la misma.
-- **Un resultado por estudiante** (`server/consulta.js`, `resuelve`): si está inscrito en varios cursos, vale el admitido; si quedó en más de uno, sale "en revisión".
+- **Un resultado por estudiante** (`consulta_admision`, en `supabase/admisiones.sql`): si está inscrito en varios cursos, vale el admitido; si quedó en más de uno, sale "en revisión".
 - **La portada:** `src/portada.js`. Muestra el primer cuadro del video como imagen; el botón reproduce el video (`src/media`, ya acelerado 1,6×) y termina en la consulta.
 - **El botón de deslizar:** `src/components/ui/slide-confirm-button.tsx`, sin modificar. Lo ejecuta Preact (alias en `vite.config.js`); se monta en `src/boton.jsx` y sus colores están en `src/estilo.css`.
 - **La lista de documentos** se arma por curso y edad en `src/papeles.js`.
 - **Fecha, hora y lugar de la cita:** `src/config.js`.
 
-## Antes de usarlo con familias
-1. Conectar el listado real en `buscar()` (`server/consulta.js`). **Este repositorio es público: no subir datos de estudiantes.**
-2. Confirmar hora y lugar, y poner `DEMO = false`.
-3. Quitar el aviso de demostración y el `noindex` (`index.html`, `vercel.json`).
-4. Agregar una regla de límite de consultas en el firewall de Vercel y publicar la política de tratamiento de datos.
+## El listado
+- Se carga en `/cargar` con la clave de carga (`cargar.html`, `src/cargar.js`, `src/listado.js`). El Excel se lee en el navegador; cada carga reemplaza todo el listado.
+- Las tablas están en el esquema `admisiones`, que la API no publica. Desde afuera solo existen `consulta_admision` y `carga_listado`.
+- Para cambiar la clave: `update admisiones.ajustes set clave_sha256 = encode(sha256('clave nueva'::bytea), 'hex');` (que sea larga y al azar).
+- Freno: en 15 minutos, 30 intentos fallidos por conexión y 10 por documento.
+- La fecha con la que se calculan los 7 años está en `consulta_admision`; si cambia `CITA`, cámbiala también allá.
+
+## Pendiente
+1. Hora y lugar de la cita (`src/config.js`).
+2. Publicar la política de tratamiento de datos.

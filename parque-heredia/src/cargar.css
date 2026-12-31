@@ -1,0 +1,27 @@
+.carga { background: var(--papel); }
+.carga main { max-width: 640px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 22px 64px; }
+.carga h1 { font-size: 34px; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+.carga h2 { margin-top: 36px; font-size: 22px; font-weight: 600; }
+.carga .boton { margin-top: 24px; border-radius: 999px; }
+.carga .boton:disabled { opacity: .45; cursor: default; }
+.hay { margin-top: 18px; padding: 14px 18px; border-radius: 16px; background: #e3f4e8; color: #0a4a2a; font-size: 16px; }
+.nota { margin-top: 12px; font-size: 15px; color: var(--tinta-2); }
+.archivo { display: grid; justify-items: center; gap: 4px; margin-top: 24px; padding: 34px 20px; border: 2px dashed #9db3a4; border-radius: 22px; background: #fff; text-align: center; cursor: pointer; }
+.archivo:focus-within { border-color: var(--verde); box-shadow: 0 0 0 4px rgb(31 164 85 / .16); }
+.archivo input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.archivo b { font-size: 20px; font-weight: 600; color: var(--verde); overflow-wrap: anywhere; }
+.archivo small { font-size: 15px; color: var(--tinta-2); }
+.columnas { margin-top: 10px; }
+.columnas label { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4e9e2; font-size: 16px; }
+.columnas select { width: 100%; min-width: 0; height: 46px; padding: 0 10px; border: 1.5px solid #cdd6cb; border-radius: 12px; background: #fff; color: var(--tinta); font: 500 16px 'Lexend Variable', system-ui, sans-serif; }
+.cuentas { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 24px; font-size: 17px; }
+.cuentas b { font-weight: 700; }
+.muestra { margin-top: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #e1e7de; }
+.muestra li { padding: 12px 18px; border-top: 1px solid #edf1ec; font-size: 16px; }
+.muestra li:first-child { border: 0; }
+.muestra small { display: block; font-size: 14px; color: var(--tinta-2); }
+.problemas { margin-top: 16px; padding: 14px 18px; border-radius: 16px; background: #fdeceb; color: #8c1d17; font-size: 15px; }
+.problemas.leve { background: #fff6cf; color: #5c4700; }
+.listo { margin-top: 28px; padding: 26px 22px; border-radius: 22px; background: #0a4a2a; color: #fff; }
+.listo h2 { margin: 0 0 6px; }
+.listo a { color: #ffd60a; }

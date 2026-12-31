@@ -34,13 +34,12 @@ a { color: var(--verde); }
 .portada__centro { position: absolute; top: 50%; left: 50%; translate: -50% -44px; display: grid; justify-items: center; gap: 14px; width: min(380px, 100vw - 36px); }
 .portada__boton { --scb-h: 74px; width: 100%; padding: 7px; border-radius: 999px; background: rgb(255 255 255 / .42); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 18px 50px rgb(0 0 0 / .4), inset 0 0 0 1px rgb(255 255 255 / .6); }
 .portada__pie { padding: 5px 16px; border-radius: 999px; background: rgb(10 24 17 / .78); color: #fff; font-size: 16px; font-weight: 500; }
-.portada__demo { position: absolute; inset: auto 0 max(14px, env(safe-area-inset-bottom)); text-align: center; color: #fff; font-size: 13px; text-shadow: 0 1px 4px rgb(0 0 0 / .8); }
-.portada__centro, .portada__demo { transition: opacity .3s; }
+.portada__centro { transition: opacity .3s; }
 .viajando .portada__centro { transition-delay: .4s; }
 .blanco { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .5s linear; }
 .en-blanco .blanco { opacity: 1; }
 .saltar { position: absolute; right: 16px; bottom: max(18px, env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border-radius: 999px; background: rgb(10 24 17 / .7); color: #fff; font-size: 16px; }
-.viajando .portada__centro, .viajando .portada__demo { opacity: 0; pointer-events: none; }
+.viajando .portada__centro { opacity: 0; pointer-events: none; }
 
 /* pantallas altas: el letrero completo arriba y la calle se prolonga hacia abajo */
 @media (max-aspect-ratio: 4/5) {
@@ -106,9 +105,6 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .ayuda dt { margin-top: 14px; font-size: 16px; font-weight: 600; }
 .ayuda dd { font-size: 16px; color: var(--tinta-2); }
 .ayuda p { margin-top: 12px; font-size: 14px; text-align: center; color: var(--tinta-2); }
-.ejemplos { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 10px; font-size: 14px; color: var(--tinta-2); }
-.ejemplos p { width: 100%; text-align: center; }
-.ejemplos button { min-height: 44px; padding: 0 16px; border-radius: 999px; background: rgb(255 255 255 / .8); box-shadow: inset 0 0 0 1px #d9e0d6; font-size: 15px; color: var(--tinta); }
 
 /* ---------- el cuadro ---------- */
 .cuadro { --mx: 0; --my: 0; position: relative; container-type: size; border-radius: 28px; color: #fbf6e9; }

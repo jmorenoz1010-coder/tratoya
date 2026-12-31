@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cargar listado · IE Parque Heredia</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/estilo.css">
+  <link rel="stylesheet" href="/src/cargar.css">
+</head>
+<body class="carga">
+  <main>
+    <h1>Cargar el listado</h1>
+    <p class="intro">Solo para el colegio. Sube el Excel de admisiones, revisa que se lea bien y publícalo.</p>
+    <p class="hay" data-hay hidden></p>
+
+    <form data-entrada>
+      <label class="campo" data-campo><span>Clave de carga <em aria-live="polite"></em></span>
+        <input name="clave" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required></label>
+      <button class="boton" type="submit">Entrar</button>
+    </form>
+
+    <section data-subir hidden>
+      <label class="archivo"><input type="file" data-archivo accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b data-nombre>Elegir archivo</b><small>Excel (.xlsx) o CSV, una fila por estudiante</small></label>
+      <p class="nota">Debe traer documento, nombres, apellidos, grado y resultado. La fecha de nacimiento es opcional.</p>
+    </section>
+
+    <p class="aviso" data-aviso role="alert" hidden></p>
+
+    <section data-revisar hidden>
+      <h2>Revisa las columnas</h2>
+      <div class="columnas" data-columnas></div>
+      <div data-resumen aria-live="polite"></div>
+      <button class="boton" type="button" data-publicar></button>
+      <p class="nota">Al publicar se reemplaza todo el listado anterior y las familias lo ven de inmediato.</p>
+    </section>
+
+    <section class="listo" data-listo hidden tabindex="-1"></section>
+  </main>
+  <script type="module" src="/src/cargar.js"></script>
+</body>
+</html>

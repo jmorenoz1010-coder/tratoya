@@ -1,7 +1,9 @@
-// La consulta: el formulario (dos datos y el botón de deslizar), la llamada a /api/consulta y la hoja de resultado.
+// La consulta: el formulario (dos datos y el botón de deslizar), la llamada a la base de datos y la hoja de resultado.
 import { boton } from './boton.jsx';
 import { papeles } from './papeles.js';
-import { CITA, HORA, LUGAR, COLEGIO, DEMO } from './config.js';
+import { llama } from './base.js';
+import { GRADOS } from './listado.js';
+import { CITA, HORA, LUGAR, COLEGIO } from './config.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -9,8 +11,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 const AVISOS = {
   incompleto: ['Falta un dato', ''],
   no_encontrado: ['No lo encontramos', 'Revisa que el documento y el primer apellido sean los del estudiante, no los del acudiente.'],
-  espera: ['Espera un minuto', 'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.'],
+  espera: ['Espera un poco', 'Hubo muchos intentos con datos que no coinciden. Espera 15 minutos e inténtalo de nuevo.'],
   datos: ['Revisa los datos', 'Revisa el número de documento y el primer apellido.'],
+  sin_listado: ['Aún no hay resultados', 'El colegio todavía no ha publicado el listado de admitidos. Vuelve a intentarlo más tarde.'],
+  servidor: ['Inténtalo de nuevo', 'La consulta no está disponible en este momento. Inténtalo en unos minutos.'],
   red: ['Sin conexión', 'No pudimos hacer la consulta. Revisa tu internet e inténtalo de nuevo.'],
 };
 
@@ -38,15 +42,6 @@ export function consulta() {
     el.addEventListener('input', () => { aviso.hidden = true; if (!f()) pone(el, ''); });
   }
 
-  const ejemplos = sec.querySelector('[data-ejemplos]');
-  if (!DEMO) ejemplos.remove();
-  else ejemplos.addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    documento.value = b.dataset.doc; apellido.value = b.dataset.ape;
-    deslizador.confirma();
-  });
-
   const falla = (tipo) => {
     const [globo, texto] = AVISOS[tipo] ?? AVISOS.red;
     deslizador.error(globo);
@@ -59,15 +54,9 @@ export function consulta() {
     let primero = null;
     for (const [el, f] of revisa) { const m = f(); pone(el, m); if (m) primero ||= el; }
     if (primero) { primero.focus({ preventScroll: true }); falla('incompleto'); }
-    let r, j;
-    try {
-      r = await fetch('/api/consulta', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ documento: documento.value, apellido: apellido.value }),
-      });
-      j = await r.json();
-    } catch { falla('red'); }
-    if (!r.ok) falla(j.error);
+    const j = await llama('consulta_admision', { documento: documento.value, apellido: apellido.value });
+    if (j.error) falla(j.error);
+    j.grado = GRADOS[j.nivel];
     recibido = j;
     setTimeout(() => { if (recibido === j) muestra(j); }, 1200); // deja ver el botón lleno y el globo
   }
@@ -167,7 +156,7 @@ const noAdmitido = (j) => `
 
 const revision = (j) => `
   <h2 class="sereno">La solicitud de ${esc(j.nombre)} está en revisión.</h2>
-  <p class="texto">Aparece en más de un curso. Acérquense al colegio con el documento del estudiante para confirmar en cuál queda.</p>`;
+  <p class="texto">Acérquense al colegio con el documento del estudiante para confirmar su cupo y su curso.</p>`;
 
 function calendario() {
   const d = CITA.iso.replaceAll('-', '');
