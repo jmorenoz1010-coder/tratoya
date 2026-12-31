@@ -1,36 +1,38 @@
 // La portada. Muestra el primer cuadro del video como imagen (liviana, pinta de una vez) y trae el video en segundo plano.
-// "Consultar resultado" lo reproduce desde ese mismo cuadro, termina en blanco y el blanco es el fondo de la consulta.
+// Al deslizar el botón se reproduce desde ese mismo cuadro, termina en blanco y el blanco es el fondo de la consulta.
 // Si el video no arranca a tiempo, se salta: nadie se queda sin consultar por una conexión lenta.
 import ancho from './media/entrada.mp4';
 import alto from './media/entrada-movil.mp4';
+import { boton as montaBoton } from './boton.jsx';
 
 const ESPERA = 1800; // ms sin avanzar antes de pasar al formulario
 const COLA = 0.5;    // s finales del video que se funden con el blanco (igual que la transición de .blanco)
 
-export function portada({ alLlegar }) {
+export function portada({ alLlegar, adelanta }) {
   const raiz = document.documentElement;
   const sec = document.querySelector('[data-portada]'), escena = sec.querySelector('[data-escena]');
-  const video = sec.querySelector('video'), boton = sec.querySelector('[data-consultar]'), saltar = sec.querySelector('[data-saltar]');
+  const video = sec.querySelector('video'), saltar = sec.querySelector('[data-saltar]');
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
   const vertical = matchMedia('(max-aspect-ratio: 4/5)');
   let viaje = null, bajada = null;
 
   // se baja completo, porque el iPhone ignora preload; con ahorro de datos solo se pide al tocar el botón
   function trae() {
-    if (bajada || video.src || reducido.matches || navigator.connection?.saveData || raiz.classList.contains('en-consulta')) return;
+    if (bajada || video.src || reducido.matches || navigator.connection?.saveData || raiz.classList.contains('en-consulta')) { if (!bajada) adelanta(); return; }
     const url = vertical.matches ? alto : ancho, corte = new AbortController();
     bajada = corte;
     fetch(url, { signal: corte.signal })
       .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
       .then((b) => { if (!viaje) { video.src = URL.createObjectURL(b); video.preload = 'auto'; video.load(); } })
       .catch(() => {})
-      .finally(() => { bajada = null; });
+      .finally(() => { bajada = null; adelanta(); });
   }
   if (document.readyState === 'complete') trae(); else addEventListener('load', trae, { once: true });
 
   function sale() {
     if (viaje) return;
     if (reducido.matches) { llega(); return; }
+    adelanta();
     viaje = { t: -1, vivo: performance.now() };
     // en el celular la imagen no llena el alto: al arrancar, la cámara se acerca hasta llenarlo
     escena.style.setProperty('--acerca', Math.max(1, sec.clientHeight / escena.offsetHeight).toFixed(4));
@@ -39,7 +41,7 @@ export function portada({ alLlegar }) {
     saltar.focus({ preventScroll: true });
     if (!video.src) { bajada?.abort(); video.src = vertical.matches ? alto : ancho; }
     // play() va dentro del toque: en modo de bajo consumo el iPhone no lo permite después
-    video.play().catch(() => { if (viaje) blanquea(); });
+    video.play().catch(() => setTimeout(() => { if (viaje && video.paused) blanquea(); }, 150));
     viaje.cuadro = requestAnimationFrame(sigue);
   }
 
@@ -75,10 +77,14 @@ export function portada({ alLlegar }) {
     video.pause();
     if (video.readyState) video.currentTime = 0;
     scrollTo(0, 0);
-    if (en) alLlegar(); else { trae(); boton.focus({ preventScroll: true }); }
+    if (en) alLlegar(); else { trae(); boton.regresa(); boton.enfoca(); }
   }
 
-  boton.addEventListener('click', (e) => { e.preventDefault(); sale(); });
+  const boton = montaBoton(sec.querySelector('[data-consultar]'), {
+    label: 'Desliza y consulta', confirmedLabel: '¡Adelante!', hint: 'Arrastra hasta el final o presiona Enter para consultar el resultado.', onConfirm: sale, toques: 2,
+  });
+  // por si el navegador no toma el arrastre como un toque: se reintenta cuando el dedo se levanta
+  addEventListener('touchend', () => { if (viaje && video.paused && !video.ended) video.play().catch(() => {}); }, { passive: true });
   saltar.addEventListener('click', llega);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && viaje) llega(); });
   document.querySelector('[data-inicio]').addEventListener('click', (e) => {

@@ -16,7 +16,10 @@ const apiLocal = (server) => {
 };
 const api = () => ({ name: 'api-local', configureServer: apiLocal, configurePreviewServer: apiLocal });
 
+// el botón de deslizar es un componente de React; Preact lo ejecuta igual y pesa una décima parte
 export default defineConfig({
+  resolve: { alias: { 'react/jsx-runtime': 'preact/jsx-runtime', react: 'preact/compat' } },
+  oxc: { jsx: { runtime: 'automatic', importSource: 'preact' } },
   plugins: [api()],
   build: { target: 'es2022', assetsInlineLimit: 0 },
 });

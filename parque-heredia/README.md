@@ -8,9 +8,10 @@ Prototipo de consulta de admisión. Vite sin framework + una función de Vercel 
     npm run build
 
 ## Cómo funciona
-- **Validación:** número de documento + fecha de nacimiento del estudiante. El documento es único, así que hermanos, gemelos u homónimos no se cruzan. Si falla cualquiera de los dos datos, la respuesta es la misma.
+- **Validación:** número de documento + primer apellido del estudiante (sin importar tildes ni mayúsculas). El documento es único, así que hermanos, gemelos u homónimos no se cruzan. Si falla cualquiera de los dos datos, la respuesta es la misma.
 - **Un resultado por estudiante** (`server/consulta.js`, `resuelve`): si está inscrito en varios cursos, vale el admitido; si quedó en más de uno, sale "en revisión".
 - **La portada:** `src/portada.js`. Muestra el primer cuadro del video como imagen; el botón reproduce el video (`src/media`, ya acelerado 1,6×) y termina en la consulta.
+- **El botón de deslizar:** `src/components/ui/slide-confirm-button.tsx`, sin modificar. Lo ejecuta Preact (alias en `vite.config.js`); se monta en `src/boton.jsx` y sus colores están en `src/estilo.css`.
 - **La lista de documentos** se arma por curso y edad en `src/papeles.js`.
 - **Fecha, hora y lugar de la cita:** `src/config.js`.
 

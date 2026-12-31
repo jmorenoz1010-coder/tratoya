@@ -1,16 +1,26 @@
-// La regla de la consulta: número de documento + fecha de nacimiento, y un solo resultado por estudiante.
+// La regla de la consulta: número de documento + primer apellido, y un solo resultado por estudiante.
 import { ESTUDIANTES } from './datos-demo.js';
+import { CITA } from '../src/config.js';
 
 export const GRADOS = ['Prejardín', 'Jardín', 'Transición', 'Primero', 'Segundo', 'Tercero', 'Cuarto', 'Quinto', 'Sexto', 'Séptimo', 'Octavo', 'Noveno', 'Décimo', 'Once'];
 
 /** "1.043.567.890" y "1043567890" son el mismo documento; se aceptan letras (PPT, documentos extranjeros) */
 export const limpiaDoc = (v) => String(v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-/** acepta solo fechas que existen, en formato AAAA-MM-DD */
-export function fechaValida(v) {
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-  const d = new Date(`${v}T00:00:00Z`);
-  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
+/** "Peñalosa", "PENALOSA" y " peñalosa " son el mismo apellido; "De la Hoz" y "Delahoz", también */
+export const limpiaApellido = (v) => String(v ?? '').normalize('NFD').toUpperCase().replace(/[^A-Z]/g, '');
+
+/** quien escriba los dos apellidos también acierta */
+const coincide = (est, escrito) => {
+  const uno = limpiaApellido(est.apellido1);
+  return escrito === uno || escrito === uno + limpiaApellido(est.apellido2);
+};
+
+/** ¿tendrá 7 años el día de la cita? null si el listado no trae la fecha de nacimiento */
+export function cumple7(nacimiento) {
+  if (!nacimiento) return null;
+  const [a, m, d] = nacimiento.split('-').map(Number), [ca, cm, cd] = CITA.iso.split('-').map(Number);
+  return ca - a - (cm < m || (cm === m && cd < d) ? 1 : 0) >= 7;
 }
 
 /** de dónde sale el estudiante: aquí se conecta la base de datos real */
@@ -47,11 +57,11 @@ function frena(ip, ahora) {
 export async function consulta(cuerpo, { ip = 'local', ahora = Date.now() } = {}) {
   if (frena(ip, ahora)) return { status: 429, json: { error: 'espera' } };
   const doc = limpiaDoc(cuerpo?.documento);
-  const nacimiento = cuerpo?.nacimiento;
-  if (doc.length < 5 || doc.length > 20 || !fechaValida(nacimiento)) return { status: 400, json: { error: 'datos' } };
+  const apellido = limpiaApellido(cuerpo?.apellido);
+  if (doc.length < 5 || doc.length > 20 || apellido.length < 2 || apellido.length > 60) return { status: 400, json: { error: 'datos' } };
   const est = await buscar(doc);
-  // la misma respuesta si falla el documento o la fecha: no se confirma que un documento exista
-  if (!est || est.nacimiento !== nacimiento) return { status: 404, json: { error: 'no_encontrado' } };
+  // la misma respuesta si falla el documento o el apellido: no se confirma que un documento exista
+  if (!est || !coincide(est, apellido)) return { status: 404, json: { error: 'no_encontrado' } };
   const r = resuelve(est.solicitudes);
-  return { status: 200, json: { ...r, nombre: `${est.nombres} ${est.apellidos}`, nombres: est.nombres, nivel: r.grado ? GRADOS.indexOf(r.grado) : null } };
+  return { status: 200, json: { ...r, nombre: [est.nombres, est.apellido1, est.apellido2].filter(Boolean).join(' '), nombres: est.nombres, nivel: r.grado ? GRADOS.indexOf(r.grado) : null, siete: cumple7(est.nacimiento) } };
 }

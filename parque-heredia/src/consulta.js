@@ -1,95 +1,94 @@
-// La consulta: el formulario (máscara de fecha, errores), la llamada a /api/consulta y la hoja de resultado.
+// La consulta: el formulario (dos datos y el botón de deslizar), la llamada a /api/consulta y la hoja de resultado.
+import { boton } from './boton.jsx';
 import { papeles } from './papeles.js';
 import { CITA, HORA, LUGAR, COLEGIO, DEMO } from './config.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// [lo que dice el globo del botón, la explicación debajo]
 const AVISOS = {
-  no_encontrado: 'No encontramos un estudiante con ese documento y esa fecha de nacimiento. Revisa los dos datos e inténtalo de nuevo.',
-  espera: 'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.',
-  datos: 'Revisa el número de documento y la fecha de nacimiento.',
-  red: 'No pudimos hacer la consulta. Revisa tu conexión e inténtalo de nuevo.',
+  incompleto: ['Falta un dato', ''],
+  no_encontrado: ['No lo encontramos', 'Revisa que el documento y el primer apellido sean los del estudiante, no los del acudiente.'],
+  espera: ['Espera un minuto', 'Hiciste muchas consultas seguidas. Espera un minuto e inténtalo de nuevo.'],
+  datos: ['Revisa los datos', 'Revisa el número de documento y el primer apellido.'],
+  red: ['Sin conexión', 'No pudimos hacer la consulta. Revisa tu internet e inténtalo de nuevo.'],
 };
 
-/** "14/03/2022" a "2022-03-14"; null si la fecha no existe o no puede ser de un estudiante */
-function aIso(v) {
-  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
-  if (!m) return null;
-  const iso = `${m[3]}-${m[2]}-${m[1]}`, d = new Date(`${iso}T00:00:00Z`);
-  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return null;
-  return +m[3] >= 1990 && d <= new Date() ? iso : null;
-}
+// las tres lenguas del colegio, en el tablero
+const TABLERO = { admitido: ['¡Bienvenidos!', 'Welcome!', 'Bienvenue !'], inicio: ['¡Hola!', 'Hello!', 'Bonjour !'] };
 
 export function consulta() {
   const sec = document.querySelector('[data-consulta]');
   const vista = sec.querySelector('[data-vista]'), hoja = sec.querySelector('[data-resultado]'), form = sec.querySelector('[data-ficha]');
-  const enviar = form.querySelector('[data-enviar]'), aviso = form.querySelector('[data-aviso]');
-  const { documento, nacimiento } = form.elements;
-  let ocupado = false;
+  const aviso = form.querySelector('[data-aviso]'), tablero = sec.querySelector('[data-tablero]');
+  const { documento, apellido } = form.elements;
+  let recibido = null;
 
   const pone = (el, msg) => {
     const c = el.closest('[data-campo]');
     c.classList.toggle('is-erro', !!msg);
-    c.querySelector('small').textContent = msg;
+    c.querySelector('em').textContent = msg;
     el.setAttribute('aria-invalid', String(!!msg));
   };
   const revisa = new Map([
-    [documento, () => (documento.value.replace(/[^0-9a-z]/gi, '').length >= 5 ? '' : 'Escribe el número de documento completo.')],
-    [nacimiento, () => (aIso(nacimiento.value) ? '' : 'Escribe la fecha así: 14/03/2020.')],
+    [documento, () => (documento.value.replace(/[^0-9a-z]/gi, '').length >= 5 ? '' : documento.value ? 'Escríbelo completo' : 'Falta este dato')],
+    [apellido, () => (/\p{L}{2}/u.test(apellido.value) ? '' : 'Falta este dato')],
   ]);
   for (const [el, f] of revisa) {
-    el.addEventListener('blur', () => { if (el.value) pone(el, f()); });
     el.addEventListener('input', () => { aviso.hidden = true; if (!f()) pone(el, ''); });
   }
-  nacimiento.addEventListener('input', (e) => {
-    // también entiende una fecha pegada como 2020-03-14
-    const pegada = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nacimiento.value);
-    const borra = e.inputType?.startsWith('delete');
-    const d = pegada ? pegada[3] + pegada[2] + pegada[1] : nacimiento.value.replace(/\D/g, '').slice(0, 8);
-    let v = d.slice(0, 2);
-    if (d.length > 2 || (d.length === 2 && !borra)) v += `/${d.slice(2, 4)}`;
-    if (d.length > 4 || (d.length === 4 && !borra)) v += `/${d.slice(4)}`;
-    nacimiento.value = v;
-    if (!revisa.get(nacimiento)()) pone(nacimiento, '');
-  });
 
   const ejemplos = sec.querySelector('[data-ejemplos]');
   if (!DEMO) ejemplos.remove();
   else ejemplos.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    documento.value = b.dataset.doc; nacimiento.value = b.dataset.nac;
-    form.requestSubmit();
+    documento.value = b.dataset.doc; apellido.value = b.dataset.ape;
+    deslizador.confirma();
   });
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (ocupado) return;
+  const falla = (tipo) => {
+    const [globo, texto] = AVISOS[tipo] ?? AVISOS.red;
+    deslizador.error(globo);
+    aviso.textContent = texto; aviso.hidden = !texto;
+    throw new Error(tipo); // el botón tiembla, muestra el globo y regresa
+  };
+
+  async function pide() {
+    aviso.hidden = true;
     let primero = null;
     for (const [el, f] of revisa) { const m = f(); pone(el, m); if (m) primero ||= el; }
-    if (primero) { primero.focus(); return; }
-    ocupado = true; aviso.hidden = true; enviar.disabled = true; enviar.textContent = 'Consultando…';
-    const nac = aIso(nacimiento.value);
+    if (primero) { primero.focus({ preventScroll: true }); falla('incompleto'); }
+    let r, j;
     try {
-      const r = await fetch('/api/consulta', {
+      r = await fetch('/api/consulta', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ documento: documento.value, nacimiento: nac }),
+        body: JSON.stringify({ documento: documento.value, apellido: apellido.value }),
       });
-      const j = await r.json();
-      if (r.ok) muestra(j, nac);
-      else avisa(AVISOS[j.error] ?? AVISOS.red);
-    } catch { avisa(AVISOS.red); }
-    ocupado = false; enviar.disabled = false; enviar.textContent = 'Consultar';
+      j = await r.json();
+    } catch { falla('red'); }
+    if (!r.ok) falla(j.error);
+    recibido = j;
+    setTimeout(() => { if (recibido === j) muestra(j); }, 1200); // deja ver el botón lleno y el globo
+  }
+
+  const deslizador = boton(form.querySelector('[data-enviar]'), {
+    label: 'Desliza para ver', confirmedLabel: '¡Listo!', loadingLabel: 'Consultando…', hint: 'Arrastra hasta el final o presiona Enter para ver el resultado.', onConfirm: pide, toques: 1,
   });
-  function avisa(m) { aviso.textContent = m; aviso.hidden = false; }
+  form.addEventListener('submit', (e) => { e.preventDefault(); document.activeElement?.blur(); deslizador.confirma(); });
+
+  const escribe = (palabras) => { tablero.innerHTML = palabras.map((p) => `<span>${p}</span>`).join(''); };
 
   function cambia(aResultado) {
     vista.hidden = aResultado; hoja.hidden = !aResultado;
     scrollTo(0, 0);
   }
 
-  function muestra(j, nac) {
-    hoja.innerHTML = (j.estado === 'admitido' ? admitido(j, nac) : j.estado === 'no_admitido' ? noAdmitido(j) : revision(j))
+  function muestra(j) {
+    recibido = null;
+    sec.dataset.estado = j.estado;
+    escribe(TABLERO[j.estado] ?? TABLERO.inicio);
+    hoja.innerHTML = (j.estado === 'admitido' ? admitido(j) : j.estado === 'no_admitido' ? noAdmitido(j) : revision(j))
       + '<button class="enlace" type="button" data-otra>Consultar otro estudiante</button>';
     cambia(true);
     hoja.focus({ preventScroll: true });
@@ -97,14 +96,18 @@ export function consulta() {
       form.reset();
       for (const el of revisa.keys()) pone(el, '');
       hoja.innerHTML = '';
+      aviso.hidden = true;
+      delete sec.dataset.estado;
+      escribe(TABLERO.inicio);
+      deslizador.regresa();
       cambia(false);
       documento.focus({ preventScroll: true });
     });
-    if (j.estado === 'admitido') lista(j);
+    if (j.estado === 'admitido') { lista(j); papelillos(); }
   }
 
   function lista(j) {
-    const cajas = [...hoja.querySelectorAll('.lista input')], cuenta = hoja.querySelector('[data-cuenta]');
+    const cajas = [...hoja.querySelectorAll('.lista input')], cuenta = hoja.querySelector('[data-cuenta]'), barra = hoja.querySelector('[data-barra]');
     // recuerda lo marcado en este dispositivo, sin guardar el nombre ni el documento
     const clave = `ph-lista-${j.nivel}`;
     let marcas = [];
@@ -113,6 +116,7 @@ export function consulta() {
     const pinta = () => {
       const n = cajas.filter((c) => c.checked).length;
       cuenta.textContent = n === cajas.length ? 'Todo listo' : `${n} de ${cajas.length}`;
+      barra.style.scale = `${n / cajas.length} 1`;
     };
     pinta();
     hoja.querySelector('.lista').addEventListener('change', () => {
@@ -134,21 +138,24 @@ export function consulta() {
 }
 
 // --- las tres hojas de resultado ---
-function admitido(j, nac) {
-  const l = papeles(j.nivel, nac);
+function admitido(j) {
+  const l = papeles(j.nivel, j.siete);
   const fecha = `${CITA.semana} ${CITA.dia} de ${CITA.mes}`;
   const wa = `Documentos para la matrícula en ${COLEGIO}, ${fecha} de ${CITA.ano}:\n\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
   return `
-  <h2>¡Bienvenidos a Parque Heredia!</h2>
-  <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a) en <mark>${esc(j.grado)}</mark></p>
+  <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
+  <h2>¡Bienvenidos a <span class="adhesivo">Parque Heredia</span>!</h2>
+  <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a) en <b>${esc(j.grado)}</b>.</p>
   <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
-    <p>Preséntense con los documentos el</p>
-    <strong>${fecha}</strong>
-    <p>${HORA ? esc(HORA) : 'Hora por confirmar'}${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p>
+    <p class="cita__hoja" aria-hidden="true"><span>${CITA.mes}</span><b>${CITA.dia}</b></p>
+    <div><p>Preséntense con los documentos el</p><strong>${fecha}</strong><p>${HORA ? esc(HORA) : 'Hora por confirmar'}${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>
   </div>
+  <div class="carpeta">
   <div class="lista__topo"><h3>Qué llevar</h3><p data-cuenta aria-live="polite"></p></div>
+  <div class="barra" aria-hidden="true"><i data-barra></i></div>
   <ul class="lista">${l.map(([a, b]) => `<li><label><input type="checkbox"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></label></li>`).join('')}</ul>
+  </div>
   <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviar lista por WhatsApp</a>
   <div class="acciones"><button class="enlace" type="button" data-calendario>Guardar la fecha</button><button class="enlace" type="button" data-imprime>Imprimir</button></div>`;
 }
@@ -173,4 +180,21 @@ function calendario() {
   a.download = 'matricula-parque-heredia.ics';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/** papelillos con los colores de la fachada, una sola vez */
+function papelillos() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const caja = document.createElement('div');
+  caja.className = 'papelillos'; caja.setAttribute('aria-hidden', 'true');
+  document.body.append(caja);
+  const azar = (a, b) => a + Math.random() * (b - a);
+  for (let i = 0; i < 48; i++) {
+    const p = document.createElement('i');
+    p.style.cssText = `left:${azar(0, 100)}%;background:${['#e8362c', '#ffc91f', '#1fa455'][i % 3]}`;
+    caja.append(p);
+    p.animate([{ transform: `translateY(-30px) rotate(${azar(0, 360)}deg)` }, { transform: `translate(${azar(-120, 120)}px, ${innerHeight + 40}px) rotate(${azar(400, 1000)}deg) rotateX(540deg)` }],
+      { duration: azar(2000, 3600), delay: azar(0, 600), easing: 'cubic-bezier(.3, .2, .7, 1)', fill: 'both' });
+  }
+  setTimeout(() => caja.remove(), 4300);
 }

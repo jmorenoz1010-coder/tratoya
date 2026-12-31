@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
-  <!-- la portada: el primer cuadro del video y un botón en el centro. Al tocarlo, el video cruza la puerta y termina en blanco -->
+  <!-- la portada: el primer cuadro del video y el botón de deslizar en el centro. Al completarlo, el video cruza la puerta y termina en blanco -->
   <header class="portada" data-portada>
     <h1 class="sr">Admisiones 2027, Institución Educativa Parque Heredia, Cartagena</h1>
     <div class="escena" data-escena>
@@ -26,7 +26,7 @@
       <video data-video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
     </div>
     <div class="portada__centro">
-      <a class="boton portada__boton" href="#consulta" data-consultar>Consultar resultado</a>
+      <div class="portada__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Desliza y consulta</a></div>
       <p class="portada__pie">Admisiones 2027</p>
     </div>
     <p class="portada__demo">Demostración con datos ficticios</p>
@@ -34,35 +34,36 @@
     <button class="saltar" type="button" data-saltar hidden>Saltar</button>
   </header>
 
-  <main class="consulta" id="consulta-vista" data-consulta>
+  <main class="consulta" data-consulta>
+    <div class="columna">
     <a class="marca" href="#" data-inicio aria-label="Parque Heredia, volver al inicio">
       <svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#e8362c" d="M2 14 14 4l10 28-6 6ZM17 3l21-2-8 33Z"/><path fill="#ffc91f" d="m28 13 35 3-3 13-36-2Z"/><path fill="#1fa455" d="m36 31 26 1-3 10-26-2Z"/></svg>
       Parque Heredia
     </a>
 
     <section class="hoja" data-vista>
-      <h2 tabindex="-1" data-titulo>Consulta el resultado</h2>
-      <p class="intro">Escribe los dos datos del estudiante.</p>
+      <img class="util util--crayon" src="/src/media/giz.webp" alt="" aria-hidden="true" loading="lazy" draggable="false">
+      <h2 class="entra" style="--n:1" tabindex="-1" data-titulo>Consulta el <span class="adhesivo">resultado</span></h2>
+      <p class="intro entra" style="--n:2">Escribe los dos datos del estudiante.</p>
       <form data-ficha novalidate>
-        <label class="campo" data-campo>
-          <span>Número de documento</span>
-          <input name="documento" type="text" inputmode="numeric" autocomplete="off" maxlength="24" aria-describedby="err-doc" required>
-          <small id="err-doc" aria-live="polite"></small>
+        <label class="campo entra" style="--n:3" data-campo>
+          <span>Número de documento <em id="err-doc" aria-live="polite"></em></span>
+          <input name="documento" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Sin puntos ni espacios" aria-describedby="err-doc" required>
         </label>
-        <label class="campo" data-campo>
-          <span>Fecha de nacimiento</span>
-          <input name="nacimiento" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="día/mes/año" aria-describedby="err-nac" required>
-          <small id="err-nac" aria-live="polite"></small>
+        <label class="campo entra" style="--n:4" data-campo>
+          <span>Primer apellido <em id="err-ape" aria-live="polite"></em></span>
+          <input name="apellido" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60" placeholder="Como está en el documento" aria-describedby="err-ape" required>
         </label>
+        <div class="desliza entra" style="--n:5" data-enviar></div>
+        <button class="sr" type="submit" tabindex="-1" aria-hidden="true"></button>
         <p class="aviso" data-aviso role="alert" hidden></p>
-        <button class="boton" type="submit" data-enviar>Consultar</button>
       </form>
 
-      <details class="ayuda">
+      <details class="ayuda entra" style="--n:6">
         <summary>¿Necesitas ayuda?</summary>
         <dl>
-          <dt>¿Qué documento escribo?</dt>
-          <dd>El del estudiante, no el del acudiente: registro civil o tarjeta de identidad.</dd>
+          <dt>¿Qué datos escribo?</dt>
+          <dd>Los del estudiante, no los del acudiente: el número del registro civil o la tarjeta de identidad y su primer apellido.</dd>
           <dt>¿Tienes varios hijos?</dt>
           <dd>Consulta uno a la vez. Cada uno tiene su propio resultado, aunque sean gemelos.</dd>
           <dt>¿Lo inscribiste en dos cursos?</dt>
@@ -71,15 +72,30 @@
         <p>Usamos estos datos solo para mostrarte el resultado (Ley 1581 de 2012).</p>
       </details>
 
-      <div class="ejemplos" data-ejemplos>
+      <div class="ejemplos entra" style="--n:7" data-ejemplos>
         <p>Demostración con datos ficticios. Prueba un ejemplo:</p>
-        <button type="button" data-doc="1000000001" data-nac="14/03/2022">Admitida en jardín</button>
-        <button type="button" data-doc="1000000002" data-nac="02/08/2015">Admitido en sexto</button>
-        <button type="button" data-doc="1000000003" data-nac="20/11/2018">No admitido</button>
+        <button type="button" data-doc="1000000001" data-ape="Marrugo">Jardín</button>
+        <button type="button" data-doc="1000000002" data-ape="Marrugo">Sexto</button>
+        <button type="button" data-doc="1000000003" data-ape="Castro">No admitido</button>
       </div>
     </section>
 
     <section class="hoja resultado" data-resultado tabindex="-1" hidden></section>
+    </div>
+
+    <!-- el cuadro: un tablero de tiza con los útiles de arcilla. En el celular es una franja arriba del formulario -->
+    <aside class="cuadro" aria-hidden="true" data-cuadro>
+      <div class="cuadro__fondo"></div>
+      <p class="cuadro__saludo" data-tablero><span>¡Hola!</span><span>Hello!</span><span>Bonjour !</span></p>
+      <img class="util util--avion" src="/src/media/aviao.webp" alt="" loading="lazy" draggable="false">
+      <img class="util util--lupa" src="/src/media/lupa.webp" alt="" loading="lazy" draggable="false">
+      <img class="util util--libros" src="/src/media/livros.webp" alt="" loading="lazy" draggable="false">
+      <img class="util util--morral" src="/src/media/mochila.webp" alt="" loading="lazy" draggable="false">
+      <div class="vidrios">
+        <p class="vidrio"><b>12</b><span><strong>Martes 12 de enero</strong>Cita de los admitidos, con sus documentos</span></p>
+        <p class="vidrio"><b>3</b><span><strong>Español, inglés y francés</strong>Primer colegio público trilingüe de Cartagena</span></p>
+      </div>
+    </aside>
   </main>
   <script type="module" src="/src/main.js"></script>
 </body>

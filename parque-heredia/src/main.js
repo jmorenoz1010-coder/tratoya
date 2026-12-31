@@ -2,4 +2,21 @@ import { portada } from './portada.js';
 import { consulta } from './consulta.js';
 
 const ficha = consulta();
-portada({ alLlegar: ficha.entra });
+const cuadro = document.querySelector('[data-cuadro]');
+
+/** trae los útiles y la letra del tablero cuando el video ya bajó, para que estén listos al llegar */
+function adelanta() {
+  for (const i of document.querySelectorAll('.util')) i.loading = 'eager';
+  document.fonts?.load('900 40px "Anybody Variable"').catch(() => {});
+}
+portada({ alLlegar: ficha.entra, adelanta });
+
+// con mouse, los útiles se mueven apenas, cada uno según su profundidad
+if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+  cuadro.addEventListener('pointermove', (e) => {
+    const r = cuadro.getBoundingClientRect();
+    cuadro.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    cuadro.style.setProperty('--my', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  });
+  cuadro.addEventListener('pointerleave', () => { cuadro.style.setProperty('--mx', 0); cuadro.style.setProperty('--my', 0); });
+}

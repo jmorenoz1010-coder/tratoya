@@ -1,15 +1,9 @@
 // La lista de documentos a la medida del estudiante: solo lo que le piden según su curso y su edad el día de la cita.
-import { CITA } from './config.js';
 
-export function edadEnCita(iso) {
-  const [a, m, d] = iso.split('-').map(Number), [ca, cm, cd] = CITA.iso.split('-').map(Number);
-  return ca - a - (cm < m || (cm === m && cd < d) ? 1 : 0);
-}
-
-/** nivel: 0 prejardín, 1 jardín, 2 transición, 3 a 7 primaria, 8 en adelante bachillerato */
-export function papeles(nivel, nacimiento) {
+/** nivel: 0 prejardín, 1 jardín, 2 transición, 3 a 7 primaria, 8 en adelante bachillerato. siete: si tendrá 7 años el día de la cita (null: no se sabe) */
+export function papeles(nivel, siete) {
   const l = [['Registro civil', 'Copia legible']];
-  if (edadEnCita(nacimiento) >= 7) l.push(['Tarjeta de identidad', 'Copia por ambos lados']);
+  if (siete !== false) l.push(['Tarjeta de identidad', siete ? 'Copia por ambos lados' : 'Si tiene 7 años o más']);
   l.push(['Cédula del papá, la mamá o el acudiente', 'Copia']);
   l.push(['Certificado de EPS o ADRES', 'Si es por Sisbén, lleva también la hoja del Sisbén']);
   if (nivel <= 2) {
