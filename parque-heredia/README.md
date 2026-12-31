@@ -1,6 +1,6 @@
 # Admisiones 2027 · IE Parque Heredia (Cartagena)
 
-Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-admisiones`).
+Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-admisiones`). Publicada en https://www.ieparqueheredia.com (el dominio sin www redirige ahí).
 
     npm install
     npm run dev
