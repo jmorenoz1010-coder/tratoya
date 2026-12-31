@@ -1,5 +1,5 @@
 // La lista de documentos a la medida del estudiante: solo lo que le piden según su curso y su edad el día de la cita.
-import { CITA } from '../config.js';
+import { CITA } from './config.js';
 
 export function edadEnCita(iso) {
   const [a, m, d] = iso.split('-').map(Number), [ca, cm, cd] = CITA.iso.split('-').map(Number);

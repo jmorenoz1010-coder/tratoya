@@ -6,45 +6,81 @@
   <title>Admisiones 2027 · IE Parque Heredia, Cartagena</title>
   <meta name="description" content="Consulta si el estudiante fue admitido en la Institución Educativa Parque Heredia, el primer colegio público trilingüe de Cartagena, y mira qué documentos llevar.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#0b2a1e">
-  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-  <!-- primera pintura: nunca la página cruda. Este script corre antes que cualquier archivo: marca el toque y decide si la apertura se reproduce. Sin JS en 4 s, la página aparece lista. -->
-  <script>
-    (function () {
-      var r = document.documentElement;
-      r.classList.add('js');
-      if (matchMedia('(hover: none)').matches) r.classList.add('toque');
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      var reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduzido) r.classList.add('reduzido');
-      var pronto = /[?&]pronto\b/.test(location.search) || reduzido || location.hash.length > 1;
-      if (!pronto) {
-        r.classList.add('abre');
-        setTimeout(function () { if (!window.__kite) r.classList.remove('abre'); }, 4000);
-      }
-    })();
-  </script>
-  <style>
-    html { background: #0b2a1e; color: #f5f2ea; }
-    body { margin: 0; }
-    /* nada tiene transición hasta que la página se asienta (una pieza con transición nacería visible y desaparecería en el 1.er cuadro) */
-    html:not(.assentou) *, html:not(.assentou) ::before, html:not(.assentou) ::after { transition: none !important; }
-    /* con la apertura activa, las piezas del hero nacen ocultas y el JS las monta una a una */
-    html.abre [data-abre], html.abre .rabisco, html.abre .nav__cta svg, html.abre .recorte { opacity: 0; }
-  </style>
-  <link rel="stylesheet" href="/src/styles/site.css">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- quien llega con #consulta en la dirección va directo al formulario, sin que asome la portada -->
+  <script>if (location.hash === '#consulta') document.documentElement.classList.add('en-consulta');</script>
+  <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
-  <!-- @secao nav -->
-  <main>
-    <!-- @secao hero -->
-    <!-- @secao consulta -->
-    <!-- @secao documentos -->
-    <!-- @secao idiomas -->
-    <!-- @secao ayuda -->
+  <!-- la portada: el primer cuadro del video y un botón en el centro. Al tocarlo, el video cruza la puerta y termina en blanco -->
+  <header class="portada" data-portada>
+    <h1 class="sr">Admisiones 2027, Institución Educativa Parque Heredia, Cartagena</h1>
+    <div class="escena" data-escena>
+      <picture>
+        <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/src/media/entrada-movil.avif">
+        <source media="(max-aspect-ratio: 4/5)" srcset="/src/media/entrada-movil.webp">
+        <source type="image/avif" srcset="/src/media/entrada.avif">
+        <img src="/src/media/entrada.webp" alt="Entrada de la Institución Educativa Parque Heredia" fetchpriority="high" draggable="false">
+      </picture>
+      <video data-video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
+    </div>
+    <div class="portada__centro">
+      <a class="boton portada__boton" href="#consulta" data-consultar>Consultar resultado</a>
+      <p class="portada__pie">Admisiones 2027</p>
+    </div>
+    <p class="portada__demo">Demostración con datos ficticios</p>
+    <div class="blanco"></div>
+    <button class="saltar" type="button" data-saltar hidden>Saltar</button>
+  </header>
+
+  <main class="consulta" id="consulta-vista" data-consulta>
+    <a class="marca" href="#" data-inicio aria-label="Parque Heredia, volver al inicio">
+      <svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#e8362c" d="M2 14 14 4l10 28-6 6ZM17 3l21-2-8 33Z"/><path fill="#ffc91f" d="m28 13 35 3-3 13-36-2Z"/><path fill="#1fa455" d="m36 31 26 1-3 10-26-2Z"/></svg>
+      Parque Heredia
+    </a>
+
+    <section class="hoja" data-vista>
+      <h2 tabindex="-1" data-titulo>Consulta el resultado</h2>
+      <p class="intro">Escribe los dos datos del estudiante.</p>
+      <form data-ficha novalidate>
+        <label class="campo" data-campo>
+          <span>Número de documento</span>
+          <input name="documento" type="text" inputmode="numeric" autocomplete="off" maxlength="24" aria-describedby="err-doc" required>
+          <small id="err-doc" aria-live="polite"></small>
+        </label>
+        <label class="campo" data-campo>
+          <span>Fecha de nacimiento</span>
+          <input name="nacimiento" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="día/mes/año" aria-describedby="err-nac" required>
+          <small id="err-nac" aria-live="polite"></small>
+        </label>
+        <p class="aviso" data-aviso role="alert" hidden></p>
+        <button class="boton" type="submit" data-enviar>Consultar</button>
+      </form>
+
+      <details class="ayuda">
+        <summary>¿Necesitas ayuda?</summary>
+        <dl>
+          <dt>¿Qué documento escribo?</dt>
+          <dd>El del estudiante, no el del acudiente: registro civil o tarjeta de identidad.</dd>
+          <dt>¿Tienes varios hijos?</dt>
+          <dd>Consulta uno a la vez. Cada uno tiene su propio resultado, aunque sean gemelos.</dd>
+          <dt>¿Lo inscribiste en dos cursos?</dt>
+          <dd>Verás el curso en el que fue admitido.</dd>
+        </dl>
+        <p>Usamos estos datos solo para mostrarte el resultado (Ley 1581 de 2012).</p>
+      </details>
+
+      <div class="ejemplos" data-ejemplos>
+        <p>Demostración con datos ficticios. Prueba un ejemplo:</p>
+        <button type="button" data-doc="1000000001" data-nac="14/03/2022">Admitida en jardín</button>
+        <button type="button" data-doc="1000000002" data-nac="02/08/2015">Admitido en sexto</button>
+        <button type="button" data-doc="1000000003" data-nac="20/11/2018">No admitido</button>
+      </div>
+    </section>
+
+    <section class="hoja resultado" data-resultado tabindex="-1" hidden></section>
   </main>
-  <!-- @secao rodape -->
-  <!-- @secao rabiscos-defs -->
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
