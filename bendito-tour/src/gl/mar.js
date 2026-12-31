@@ -57,14 +57,14 @@ const DORME = 2500;               // ms sin interacción hasta que el bucle se d
 // el barco: el casco ocupa esta fracción del ancho (en vertical, la otra) y cruza de lado a lado en el período, con una
 // vuelta larga fuera de la pantalla para que la estela salga entera antes de recomenzar; si la foto llega con la
 // apertura ya en marcha, aparece en tantos segundos
-const NAVIO = { casco: 0.28, cascoEmPe: 0.7, periodo: 104, de: -0.2, ate: 1.62, rumo: 0.045, surge: 0.9 };
+const NAVIO = { casco: 0.15, cascoEmPe: 0.33, periodo: 46, de: -0.2, ate: 1.9, rumo: 0.045, surge: 0.9 };
 // el avión: una pasada cada tanto, rápida, con la sombra menor y desplazada en el mar (el sol está arriba a la derecha)
 const AVIAO = { primeira: 6.5, intervalo: [16, 27], duracao: 4.3, comprimento: 0.12, comprimentoEmPe: 0.34, sombra: [-0.045, -0.075], sombraEscala: 0.86 };
 // en el hero el avión pasa cerca de la cámara: grande (el largo en fracción del ancho de pantalla), rápido, desenfocado
 // (la cámara enfoca el mar, allá abajo) y por encima de la palabra; su sombra cae lejos en el mar, fuera del cuadro
 const PERTO = { primeira: 8.5, intervalo: [21, 33], duracao: 2.35, comprimento: 0.6, comprimentoEmPe: 1.3, desfoque: 1.25, obturador: 0.55 };
 // la pasada de la apertura del hero: las alas cubren 1.45 veces la pantalla (la altura en horizontal, el ancho en vertical) y tarda tanto
-const REVELA = { cobre: 1.45, duracao: 2.9 };
+const REVELA = { cobre: 0.86, cobreEmPe: 1.22, duracao: 3.4 };
 
 // las fotos de las piezas, descargadas y decodificadas una sola vez (el hero y el pie de página suben la misma imagen
 // cada uno a su GL)
@@ -318,7 +318,7 @@ vec4 aviaoCor(vec2 cp) {
   av /= soma;
   // la foto es de sol cálido: el blanco pierde un poco de color y no llega a quemarse
   vec3 ac = av.rgb / max(av.a, 1e-3);
-  ac = mix(vec3(dot(ac, vec3(0.299, 0.587, 0.114))), ac, 0.55) * vec3(1.0, 0.97, 0.93) * 0.9;
+  ac = mix(vec3(dot(ac, vec3(0.299, 0.587, 0.114))), ac, 0.9) * vec3(0.97, 1.0, 1.0) * 0.94;
   return vec4(ac, av.a);
 }
 
@@ -432,12 +432,12 @@ void main() {
         float presenca = smoothstep(0.32 + 0.2 * smoothstep(0.0, 2.5, a0), 0.72, fbmG(fm * 1.1 + 2.0) + 0.35 * exp(-a0 * 4.0));
         float espuma = mix(renda, estria * 0.6, idade) * presenca * faixa;
         // el hervor de la hélice: corto, justo detrás de la popa
-        float ferve = exp(-a0 * 9.0) * faixa * (1.0 - smoothstep(0.1, 0.75, yn));
+        float ferve = exp(-a0 * 3.2) * faixa * (1.0 - smoothstep(0.1, 0.75, yn));
         espuma = max(espuma, ferve * (0.6 + 0.4 * l2));
-        espuma *= mix(0.3, 1.0, exp(-a0 * 1.6));               // la espuma vieja casi desaparece
+        espuma *= mix(0.3, 1.0, exp(-a0 * 0.8));               // la espuma vieja casi desaparece
         // la espuma toma la luz de la foto: más clara donde el mar está claro, nunca blanco papel
         vec3 tom = vec3(0.64, 0.73, 0.72) * (0.82 + 0.5 * luz);
-        mar = mix(mar, tom, clamp(espuma, 0.0, 1.0) * 0.52);
+        mar = mix(mar, tom, clamp(espuma * 1.5, 0.0, 1.0) * 0.86);
       }
     }
     // los dos brazos de olas que se abren a ~19 grados desde la proa: una línea de agua revuelta (más clara) que se va
@@ -465,7 +465,7 @@ void main() {
     // entre la cámara y el mar
     vec3 fc = casco.rgb / max(casco.a, 1e-3);
     float fl = dot(fc, vec3(0.299, 0.587, 0.114));
-    fc = pow(mix(vec3(fl), fc, 0.7), vec3(1.2)) * 0.58;
+    fc = pow(mix(vec3(fl), fc, 0.85), vec3(1.1)) * 0.9;
     fc *= mix(vec3(0.82, 1.0, 1.04), vec3(1.04, 0.98, 0.9), smoothstep(0.3, 0.85, fl));
     fc = mix(fc, vec3(0.0, 0.2, 0.22), 0.15);
     mar = mar * (1.0 - casco.a) + fc * casco.a;
@@ -872,7 +872,7 @@ export function criaMar(canvas, { foto, palavra, noite = 0, fixo = false, movime
   function tamanhoAviao(revela) {
     const A = estado.aspecto;
     if (revela) {
-      const larg = (REVELA.cobre * (A < 1 ? A : 1)) / aviao.envergadura;
+      const larg = (A < 1 ? REVELA.cobreEmPe * A : REVELA.cobre) / aviao.envergadura;
       return [larg * (aviao.w / aviao.h), larg];
     }
     const comp = ((A < 1 ? AV.comprimentoEmPe : AV.comprimento) * A) / aviao.ocupa;   // recorte con margen alrededor

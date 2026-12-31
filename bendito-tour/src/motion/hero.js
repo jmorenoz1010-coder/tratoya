@@ -11,7 +11,7 @@ import { escondeLinhas, sobeLinhas, reduzido, toque, cabe, aoMudarLargura } from
 import { lenis } from './rolagem.js';
 
 const LARGURA_PALAVRA = 0.985;  // cuánto del ancho útil ocupa la palabra
-const NOITE_MAX = 0.84;         // cuánto se oscurece el mar debajo de la agencia
+const NOITE_MAX = 0.68;         // cuánto se oscurece el mar debajo de la agencia
 const NOITE_DE = 0.12;          // empieza a oscurecerse al 12% de la primera pantalla...
 const NOITE_ATE = 0.95;         // ...y llega al fondo al 95%
 const ENTRADA = { zoom: 7.5, forma: 2.6, atrasoForma: 0.5, aviao: 0.3, esperaAviao: 2.5 };   // aviao: el mar solo antes de la pasada
@@ -55,7 +55,7 @@ export function iniciaHero() {
   // (en el celular bajo, 375 × 553, sube lo que haga falta para pasar encima del lema)
   const pe = innerHeight - document.querySelector('.hero__chamada').getBoundingClientRect().top;
   const navioYEmPe = Math.max(0.31, (pe + 0.12 * innerWidth) / innerHeight);
-  const mar = criaMar(canvas, { foto: './img/mar.webp', palavra: txt, fixo: true, movimento: !reduzido(), toque: toque(), cena: { aviaoPerto: true, aviaoAuto: false, navioY: 0.245, navioYEmPe } });
+  const mar = criaMar(canvas, { foto: './img/mar.webp', palavra: txt, fixo: true, movimento: !reduzido(), toque: toque(), cena: { aviaoPerto: true, aviaoAuto: false, navioY: 0.27, navioYEmPe } });
 
   // el scroll lleva la palabra consigo y oscurece el mar
   const aoRolar = () => {
@@ -195,14 +195,13 @@ export function iniciaHero() {
   addEventListener('scroll', () => { if (!lenis) aoRolar(); }, { passive: true });
 
   // cuando la primera operación cubre la pantalla, el mar se detiene (y vuelve cuando ella baja)
-  const primeira = document.querySelector('.case');
-  if (primeira) {
-    ScrollTrigger.create({
-      trigger: primeira, start: 'top 1px', end: 'max',
-      onEnter: () => { raiz.classList.add('mar-coberto'); mar.desliga(); },
-      onLeaveBack: () => { raiz.classList.remove('mar-coberto'); if (raiz.classList.contains('mar-vivo')) mar.liga(); },
-    });
-  }
+  const cobre = (sim) => {
+    raiz.classList.toggle('mar-coberto', sim);
+    if (sim) mar.desliga();
+    else if (raiz.classList.contains('mar-vivo')) mar.liga();
+  };
+  ScrollTrigger.create({ trigger: '.villa', start: 'top 1px', end: 'bottom bottom', onToggle: (st) => cobre(st.isActive) });
+  ScrollTrigger.create({ trigger: '.case', start: 'top 1px', end: 'max', onEnter: () => cobre(true), onLeaveBack: () => cobre(false) });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) mar.desliga();
     else if (raiz.classList.contains('mar-vivo') && !raiz.classList.contains('mar-coberto')) mar.liga();

@@ -1,0 +1,75 @@
+/* /03 El Villa: la vuelta de dron (escena fija que el scroll recorre) y el recorrido por las fotos con puntos */
+.villa { position: relative; color: var(--espuma); background: var(--abismo); }
+.villa__giro { height: 330svh; }
+.villa__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.villa__palco.girando { cursor: grabbing; }
+.villa__gl, .villa__poster { position: absolute; inset: 0; width: 100%; height: 100%; }
+.villa__poster { object-fit: cover; }
+.com-giro .villa__poster { visibility: hidden; }
+.villa__palco::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(4, 22, 26, .66), rgba(4, 22, 26, .3) 38%, rgba(4, 22, 26, 0) 56%, rgba(4, 22, 26, 0) 66%, rgba(4, 22, 26, .74));
+}
+.villa__palco > .cabeca, .villa__nome, .villa__frases, .villa__pista { z-index: 2; pointer-events: none; }
+.villa__palco > .cabeca { position: absolute; left: 0; right: 0; top: var(--margem); }
+.villa__nome {
+  position: absolute; left: calc(var(--margem) - .05em); top: calc(var(--margem) + 34 * var(--u)); margin: 0; overflow: hidden; padding: .06em 0 .02em;
+  font-size: min(calc(268 * var(--u)), 44svh); line-height: .9; font-weight: 700; letter-spacing: -.04em; white-space: nowrap;
+}
+.villa__nome .l { display: inline-block; }
+.villa__frases { position: absolute; left: var(--margem); bottom: var(--margem); width: min(30em, 60vw); }
+.villa__frase { position: absolute; left: 0; bottom: 0; width: 100%; opacity: 0; transform: translateY(18px); transition: opacity .35s linear, transform .8s var(--expo); }
+.villa__frase.ativa { opacity: 1; transform: none; transition-delay: .18s; }
+.villa__frase b { display: block; font-size: calc(45 * var(--u)); line-height: 1.02; font-weight: 600; letter-spacing: -.024em; }
+.villa__frase p { margin-top: .5em; font-size: max(15px, calc(17.5 * var(--u))); max-width: 24em; }
+.villa__pista { position: absolute; right: var(--margem); bottom: var(--margem); display: flex; align-items: center; gap: .9em; font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; transition: opacity .5s linear; }
+.villa__bussola { width: 44px; height: 44px; border: 1.5px solid var(--espuma-3); border-radius: 50%; display: block; position: relative; }
+.villa__bussola i { position: absolute; inset: 0; rotate: var(--rumbo, 0deg); }
+.villa__bussola i::after { content: ''; position: absolute; left: 50%; top: -4px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--sinal); }
+
+.villa__explora { position: relative; height: 100svh; min-height: 520px; overflow: clip; isolation: isolate; }
+.vista { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .7s linear, visibility 0s linear .7s; }
+.vista.ativa { opacity: 1; visibility: visible; transition-delay: 0s; z-index: 1; }
+.vista__cam { position: absolute; left: 0; top: 0; aspect-ratio: 4 / 3; width: max(100%, 100svh * 4 / 3, 693px); transform-origin: 0 0; }
+.vista__cam img { width: 100%; height: 100%; object-fit: cover; }
+.villa__explora::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(rgba(4, 22, 26, .5), rgba(4, 22, 26, 0) 24%, rgba(4, 22, 26, 0) 58%, rgba(4, 22, 26, .84)); }
+.ponto {
+  position: absolute; width: 44px; height: 44px; margin: -22px; display: grid; place-items: center; z-index: 2;
+  scale: var(--inv, 1); transition: scale 1.25s cubic-bezier(.65, 0, .35, 1);
+}
+.ponto i { width: 18px; height: 18px; border-radius: 50%; background: var(--sinal); box-shadow: 0 0 0 1.5px var(--abismo), 0 0 0 7px rgba(79, 224, 207, .34); transition: transform .5s var(--expo), box-shadow .5s var(--expo); }
+.ponto span {
+  position: absolute; left: 40px; top: 50%; translate: 0 -50%; white-space: nowrap; padding: .45em .65em; background: var(--espuma); color: var(--abismo);
+  font-size: var(--rotulo); font-weight: 600; line-height: 1; clip-path: inset(0 100% 0 0); transition: clip-path .5s var(--expo);
+}
+.ponto[aria-pressed=true] i { transform: scale(.7); box-shadow: 0 0 0 1.5px var(--abismo), 0 0 0 12px rgba(79, 224, 207, .5); }
+.ponto:focus-visible span { clip-path: inset(0); }
+@media (hover: hover) and (pointer: fine) {
+  .ponto:hover i { transform: scale(1.2); }
+  .ponto:hover span { clip-path: inset(0); }
+}
+.villa__titulo { position: absolute; left: var(--margem); top: var(--margem); z-index: 3; font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; }
+.villa__detalhe { position: absolute; left: var(--margem); bottom: calc(var(--margem) + 44px); z-index: 3; max-width: min(26em, 80vw); opacity: 0; transform: translateY(18px); transition: opacity .3s linear, transform .8s var(--expo); pointer-events: none; }
+.villa__detalhe.ativa { opacity: 1; transform: none; }
+.villa__detalhe b { display: block; font-size: calc(45 * var(--u)); line-height: 1.02; font-weight: 600; letter-spacing: -.024em; }
+.villa__detalhe p { margin-top: .5em; font-size: max(15px, calc(17.5 * var(--u))); }
+.villa__segue { min-height: 44px; margin-top: .4em; display: inline-flex; align-items: center; gap: .4em; font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; color: var(--sinal); }
+.villa__detalhe.ativa .villa__segue { pointer-events: auto; }
+.villa__abas { position: absolute; left: var(--margem); bottom: calc(var(--margem) - 12px); z-index: 3; display: flex; gap: calc(30 * var(--u)); }
+.aba, .villa__reserva { min-height: 44px; display: inline-flex; align-items: center; gap: .4em; font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; }
+.aba { color: var(--espuma-2); border-bottom: 2px solid transparent; transition: color .3s linear, border-color .3s linear; }
+.aba[aria-pressed=true] { color: var(--espuma); border-color: var(--sinal); }
+.villa__reserva { position: absolute; right: var(--margem); bottom: calc(var(--margem) - 12px); z-index: 3; }
+@media (hover: hover) and (pointer: fine) { .aba:hover { color: var(--espuma); } .villa__reserva:hover { color: var(--sinal); } }
+
+@media (max-width: 899px) {
+  .villa__explora::after { background: linear-gradient(rgba(4, 22, 26, .5), rgba(4, 22, 26, 0) 20%, rgba(4, 22, 26, 0) 44%, rgba(4, 22, 26, .9) 70%); }
+  .villa__giro { height: 260svh; }
+  .villa__nome { font-size: calc(92 * var(--u)); top: calc(var(--margem) + 30 * var(--u)); }
+  .villa__frases { width: calc(100% - 2 * var(--margem)); bottom: calc(var(--margem) + 62px); }
+  .villa__frase b, .villa__detalhe b { font-size: calc(30 * var(--u)); }
+  .villa__pista { right: auto; left: var(--margem); bottom: calc(var(--margem) + env(safe-area-inset-bottom, 0px)); }
+  .villa__detalhe { bottom: calc(var(--margem) + 106px); }
+  .villa__abas { bottom: calc(var(--margem) + 58px); gap: 0; right: var(--margem); justify-content: space-between; }
+  .villa__reserva { right: auto; left: var(--margem); bottom: var(--margem); }
+}

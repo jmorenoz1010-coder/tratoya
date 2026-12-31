@@ -3,13 +3,13 @@
    la de sitio (1 px de diseño es 1 px real de 1280 de ancho para arriba y se encoge por debajo). Cuadrícula de 12
    columnas en la computadora y 4 en el celular. */
 :root {
-  --abismo: #040c0d;
-  --mar: #0a2a2c;
-  --espuma: #eef1ec;
-  --espuma-2: rgba(238, 241, 236, .64);
-  --espuma-3: rgba(238, 241, 236, .4);
-  --linha: rgba(238, 241, 236, .17);
-  --sinal: #ff5a26;          /* el naranja de señalización de los contenedores: solo foco, cursor y uno que otro detalle */
+  --abismo: #04161a;
+  --mar: #0a4a50;
+  --espuma: #eef5f3;
+  --espuma-2: rgba(238, 245, 243, .74);
+  --espuma-3: rgba(238, 245, 243, .56);
+  --linha: rgba(238, 245, 243, .17);
+  --sinal: #4fe0cf;          /* el aguamarina del logo: foco, selección, puntos y lo elegido */
   --fonte: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
   --u: min(100vw / 1440, 1.45px);
   --su: min(1px, 100vw / 1280);

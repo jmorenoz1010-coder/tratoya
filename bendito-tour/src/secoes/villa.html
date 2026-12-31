@@ -1,0 +1,24 @@
+<!-- /03 El Villa: primero la vuelta de dron (el scroll o el dedo giran la cámara alrededor del bote, cuadro a cuadro) y
+     después el recorrido por las fotos, con puntos que acercan la cámara a cada detalle -->
+<section class="villa" id="villa" aria-labelledby="villa-titulo">
+  <div class="villa__giro" data-cena>
+    <div class="villa__palco">
+      <canvas class="villa__gl" role="img" aria-label="Vuelta de dron alrededor de El Villa navegando en la bahía de Cartagena"></canvas>
+      <img class="villa__poster" src="./img/giro/000.webp" alt="" width="1120" height="624" loading="lazy" decoding="async" draggable="false">
+      <div class="cabeca grao-p">
+        <p class="cabeca__num" aria-hidden="true"><span class="corte"><span>/03</span></span></p>
+        <p class="cabeca__rotulo"><span class="corte"><span>%texto:VILLA.rotulo%</span></span></p>
+      </div>
+      <h2 class="villa__nome grao-g" id="villa-titulo" aria-label="El Villa">%letras:VILLA.nome%</h2>
+      <div class="villa__frases"><!-- @lista villa-frases --></div>
+      <p class="villa__pista grao-p" aria-hidden="true"><span class="villa__bussola"><i></i></span>%texto:VILLA.pista%</p>
+    </div>
+  </div>
+  <div class="villa__explora" id="villa-explora" role="group" aria-label="%texto:VILLA.explora%">
+    <!-- @lista villa-vistas -->
+    <h3 class="villa__titulo grao-p">%texto:VILLA.explora%</h3>
+    <div class="villa__detalhe"><div aria-live="polite"><b></b><p></p></div><button type="button" class="villa__segue grao-p">Siguiente detalle <span aria-hidden="true">→</span></button></div>
+    <ul class="villa__abas grao-p"><!-- @lista villa-abas --></ul>
+    <a class="villa__reserva grao-p" href="#contato" data-bote-reserva="villa">%texto:VILLA.botao% <span aria-hidden="true">→</span></a>
+  </div>
+</section>

@@ -1,8 +1,7 @@
 // La pantalla de las rutas: el puente de mando de un barco al atardecer, con la película de la operación en la pantalla
 // de la tableta de la foto (src/gl/tela.js). La escena queda fija mientras la cámara entra despacio hacia la pantalla; la
 // pantalla se enciende cuando el vidrio completo ya está a la vista. La etiqueta "Ver la operación" sigue al cursor encima
-// de la pantalla y hacer clic en ella abre la película. ?cockpit=monitor en la dirección muestra la otra foto (el monitor
-// en la consola), para comparar.
+// de la pantalla y hacer clic en ella abre la película.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { criaTela, projeta } from '../gl/tela.js';
@@ -17,7 +16,7 @@ const PARALAXE = 0.045;    // en la entrada la foto avanza más despacio que la 
 const LIGA_EM = 'top 40%'; // la pantalla se enciende cuando el vidrio entero ya está a la vista
 const LIGA_DUR = 1.1;      // la pantalla encendiéndose
 const DESLIGA_DUR = 0.28;
-const ALVO = [1000, 750];  // el tamaño de dibujo del .tela__tela (el área de clic y la versión sin WebGL)
+const ALVO = [1000, 658];  // el tamaño de dibujo del .tela__tela (el área de clic y la versión sin WebGL)
 
 export function iniciaTela({ abreFilme }) {
   const raiz = document.documentElement;
@@ -32,7 +31,9 @@ export function iniciaTela({ abreFilme }) {
 
   // la foto elegida en el config o la pedida en la dirección; el WebGL y la <img> usan el mismo archivo (una sola
   // descarga): la grande cuando la parte de la foto que aparece, ampliada por la cámara, supera a la pequeña
-  const cena = TELA.cockpits[new URLSearchParams(location.search).get('cockpit')] ?? TELA.cockpit;
+  const cena = TELA.cockpit;
+  const video = secao.querySelector('.tela__proa');
+  const toca = (sim) => { if (sim && !reduzido()) video.play().catch(() => {}); else video.pause(); };
   const zooms = () => (celular() ? cena.zoomCelular ?? [1, 1] : ZOOM);
   const [FW, FH] = cena.tamanho;
   const corte = Math.min(1, (innerWidth / innerHeight) / (FW / FH));
@@ -130,12 +131,11 @@ export function iniciaTela({ abreFilme }) {
     trigger: secao, start: 'top bottom', end: 'bottom top',
     onToggle: (st) => {
       ativa = st.isActive;
-      if (ativa && !filme?.open) tela?.liga();
-      else tela?.desliga();
+      if (ativa && !filme?.open) { tela?.liga(); toca(true); } else { tela?.desliga(); toca(false); }
     },
   });
-  const abre = () => { tela?.desliga(); abreFilme?.(); };
-  filme?.addEventListener('close', () => { if (ativa) tela?.liga(); });
+  const abre = () => { tela?.desliga(); toca(false); abreFilme?.(); };
+  filme?.addEventListener('close', () => { if (ativa) { tela?.liga(); toca(true); } });
 
   // la cámara: la foto avanza más despacio a la entrada y, fija, entra despacio hacia la pantalla
   if (reduzido()) {

@@ -1,5 +1,5 @@
 /* /05 servicios: la escena fija con las palabras gigantes sobre la niebla del puerto; el equipo sube por encima de ella. */
-.servicos { height: 100svh; overflow: clip; color: var(--espuma); background: #071618; isolation: isolate; }
+.servicos { height: 100svh; overflow: clip; color: var(--espuma); background: #04262a; isolation: isolate; }
 .servicos__fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .92; }
 .servicos::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 70% at 50% 55%, rgba(4, 12, 13, 0), rgba(4, 12, 13, .55)); pointer-events: none; }
 .servicos .cabeca { position: absolute; top: var(--margem); left: 0; right: 0; z-index: 2; }
@@ -23,3 +23,8 @@
 @media (max-width: 899px) {
   .servicos__lista { translate: 0 -42%; }
 }
+
+/* cada palabra es un enlace a la reserva: en computador, las demás se apagan cuando el cursor está sobre una */
+.servico__link { display: block; }
+.servicos::after { z-index: 0; }
+.servicos__conteudo { z-index: 1; }

@@ -1,21 +1,18 @@
 {
-  "feitoPor": "arquivos/fonte/pecas/prepara-pecas.mjs",
   "navio": {
-    "arquivo": "./img/navio.webp",
-    "foto": "navio-b:baixo",
-    "w": 1538,
-    "h": 380,
+    "arquivo": "./img/villa-cenital.webp",
+    "w": 1560,
+    "h": 536,
     "casco": {
-      "x0": 0.0315,
-      "x1": 0.9681,
-      "meia": 0.3427
+      "x0": 0.082,
+      "x1": 0.9777,
+      "meia": 0.435
     }
   },
   "aviao": {
-    "arquivo": "./img/aviao.webp",
-    "foto": "aviao-b",
-    "w": 689,
-    "h": 546,
-    "ocupa": 0.9295
+    "arquivo": "./img/villa-cenital.webp",
+    "w": 1560,
+    "h": 536,
+    "ocupa": 0.9555
   }
 }

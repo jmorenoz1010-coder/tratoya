@@ -4,7 +4,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { criaMar } from '../gl/mar.js';
-import { reduzido, toque, cabe, aoMudarLargura } from './util.js';
+import { reduzido, toque, aoMudarLargura } from './util.js';
 
 const LARGURA = 0.985;
 const NOITE = 0.5;
@@ -21,13 +21,14 @@ export function iniciaRodape() {
   const ajusta = () => {
     // el p de la palabra ya va de margen a margen: su ancho es el útil
     const util = txt.getBoundingClientRect().width * LARGURA;
-    // mide solo las letras (el p ocupa todo el ancho)
-    const medida = document.createElement('span');
-    medida.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;letter-spacing:-.034em';
-    medida.textContent = txt.textContent;
-    txt.appendChild(medida);
-    const tam = cabe(medida, util, { min: 40 });
-    medida.remove();
+    // las letras de verdad, a 100 px: en computador suman las dos palabras y su separación; en celular manda la más larga
+    const linhas = [...txt.querySelectorAll('.palavra-linha')];
+    const antes = txt.style.fontSize;
+    txt.style.fontSize = '100px';
+    const larg = linhas.map((l) => { const c = [...l.querySelectorAll('.l')]; return c.at(-1).getBoundingClientRect().right - c[0].getBoundingClientRect().left; });
+    txt.style.fontSize = antes;
+    const total = innerWidth < 900 ? Math.max(...larg) : larg.reduce((t, x) => t + x, 24 * (larg.length - 1));
+    const tam = Math.max(40, (100 * util) / total);
     if (tam) raiz.style.setProperty('--palavra-pe', `${tam.toFixed(2)}px`);
   };
   document.fonts.ready.then(() => { ajusta(); ScrollTrigger.refresh(); });

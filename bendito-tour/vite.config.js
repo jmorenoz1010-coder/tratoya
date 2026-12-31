@@ -18,14 +18,14 @@ const campo = (caminho) => caminho.split('.').reduce((o, k) => o?.[k], DADOS) ??
 const corte = (html) => `<span class="corte"><span>${html}</span></span>`;
 const linhas = (lista) => [].concat(lista).map((l) => corte(esc(l))).join('');
 // una palabra con una letra por span (el canvas mide dónde cae cada una) y el marcador de la línea de base
-const letras = (palavra) => [...String(palavra)].map((l) => `<span class="l">${l === ' ' ? '&nbsp;' : esc(l)}</span>`).join('') + '<i class="base"></i>';
+const letra = (l) => `<span class="l">${l === ' ' ? '&nbsp;' : esc(l)}</span>`;
+const letras = (palavras) => [].concat(palavras).map((p) => `<span class="palavra-linha">${[...p].map(letra).join('')}<i class="base"></i></span>`).join('');
 const svg = (nome) => {
   const arquivo = `src/marca/${nome}.svg`;
   if (!existsSync(resolve(import.meta.dirname, arquivo))) return '';
   return ler(arquivo).replace(/<\?xml[^>]*>\s*/, '').replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
 };
-const { MARCA, TELA, FOCO, CASES, CASES_ROTULO, CASES_LINK, SERVICOS, EQUIPE, RODAPE } = DADOS;
-const mailto = (email) => `mailto:${email}`;
+const { TELA, FOCO, CASES, CASES_ROTULO, SERVICOS, FROTA, VILLA, RESERVA, RODAPE, MARCA } = DADOS;
 const link = (texto, href) => (!href || href === '#'
   ? corte(esc(texto))
   : `<a href="${esc(href)}"${fora(href)}>${corte(esc(texto))}</a>`);
@@ -49,17 +49,26 @@ const listas = {
       nome: esc(c.nome),
       letras: [...c.nome.toUpperCase()].map((l) => `<span class="case__letra" aria-hidden="true">${l === ' ' ? '&nbsp;' : esc(l)}</span>`).join(''),
       dados: c.dados.map(([k, v]) => `<div class="case__dado"><dt>${corte(esc(k))}</dt><dd>${corte(esc(v))}</dd></div>`).join(''),
-      link: corte(`<a href="#contato">${esc(CASES_LINK)}<span class="sr">: ${esc(c.dados.find(([k]) => k === 'Ruta')?.[1] ?? c.nome)}</span> <span aria-hidden="true">→</span></a>`),
-      conta: `${dois(i + 1)} / ${dois(CASES.length)}`,
+      link: corte(`<a href="#contato" data-plan="${c.plan}">${c.plan === 'sunset' ? 'Reservar el atardecer' : 'Reservar el Tour 5 Islas'} <span aria-hidden="true">→</span></a>`),
+      conta: c.plan === 'sunset' ? 'Atardecer' : `${dois(i + 1)} / 05`,
     })[k] ?? '')).join('\n'),
   // cada palabra con una letra por span y el marcador de la línea de base (el WebGL dibuja las palabras en su lugar)
-  servicos: () => SERVICOS.itens.map((s, i) => `<li class="servico" style="--i:${i}"><span class="servico__palavra" aria-hidden="true">${[...s.toUpperCase()].map((l) => `<span class="l">${esc(l)}</span>`).join('')}<i class="base"></i></span><span class="sr">${esc(s)}</span></li>`).join(''),
-  pessoas: () => EQUIPE.pessoas.map((p, i) => `<li class="pessoa" style="--x0:${p.x[0]};--x1:${p.x[1]}">
-  <span class="pessoa__alvo" aria-hidden="true"></span>
-  <div class="pessoa__ficha grao-p" role="note">
-    ${corte(`<b>${esc(p.nome)}</b>`)}${corte(esc(p.cargo))}${corte(esc(p.foco))}${corte(`<a href="${mailto(p.email)}">${esc(p.email)}</a>`)}
-  </div>
+  servicos: () => SERVICOS.itens.map((s) => `<li class="servico"><a class="servico__link" href="#contato" ${s.plan ? `data-plan="${s.plan}"` : `data-extra="${s.extra}"`} aria-label="${esc(s.d)}"><span class="servico__palavra" aria-hidden="true">${[...s.p.toUpperCase()].map(letra).join('')}<i class="base"></i></span></a></li>`).join(''),
+  'villa-frases': () => VILLA.frases.map(([t, d], i) => `<div class="villa__frase${i ? '' : ' ativa'}"><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join(''),
+  'villa-vistas': () => VILLA.vistas.map((v, i) => `<div class="vista${i ? '' : ' ativa'}" data-vista="${i}"${i ? ' inert' : ''}><div class="vista__cam">
+    <img src="./img/villa/${v.id}.webp" alt="${esc(v.alt)}" width="2000" height="1500" loading="lazy" decoding="async" draggable="false">
+    ${v.pontos.map((p, j) => `<button class="ponto" type="button" data-ponto="${j}" style="left:${p.x * 100}%;top:${p.y * 100}%" aria-pressed="false"><i aria-hidden="true"></i><span>${esc(p.t)}</span></button>`).join('')}
+  </div></div>`).join(''),
+  'villa-abas': () => VILLA.vistas.map((v, i) => `<li><button type="button" class="aba" data-aba="${i}" aria-pressed="${i === 0}">${esc(v.nome)}</button></li>`).join(''),
+  frota: () => FROTA.botes.map((b, i) => `<li class="bote${i ? '' : ' ativo'}" data-bote="${b.id}">
+  <img src="./img/${b.foto}.webp" alt="${esc(b.alt)}" style="object-position:${b.foco}" loading="lazy" decoding="async" draggable="false">
+  <button class="bote__abre" type="button" aria-expanded="${i === 0}"><span class="bote__nome grao-m">${esc(b.nome)}</span>${b.novo ? '<span class="bote__novo">Nuevo</span>' : ''}</button>
+  <div class="bote__ficha grao-p"${i ? ' inert' : ''}><ul>${b.dados.map((d) => `<li>${esc(d)}</li>`).join('')}</ul><a href="#contato" data-bote-reserva="${b.id}">Reservar ${esc(b.nome)} <span aria-hidden="true">→</span></a></div>
 </li>`).join('\n'),
+  'r-planos': () => RESERVA.planos.map((p, i) => `<label class="opcao opcao--plano"><input type="radio" name="plan" value="${p.id}"${i ? '' : ' checked'}><span><b>${esc(p.t)}</b><small>${esc(p.d)}</small></span></label>`).join(''),
+  'r-paradas': () => RESERVA.paradas.map((p) => `<label class="opcao"><input type="checkbox" name="parada" value="${esc(p)}"><span>${esc(p)}</span></label>`).join(''),
+  'r-botes': () => [...FROTA.botes.map((b) => [b.id, b.nome, b.max ? `Hasta ${b.max}` : 'Consulta el cupo']), ['ayuda', 'Recomiéndenme', 'Según mi grupo']].map(([id, n, d], i) => `<label class="opcao"><input type="radio" name="bote" value="${id}"${i ? '' : ' checked'}><span>${esc(n)}<small>${esc(d)}</small></span></label>`).join(''),
+  'r-extras': () => RESERVA.extras.map((e) => `<label class="opcao"><input type="checkbox" name="extra" value="${e.id}"><span>${esc(e.t)}</span></label>`).join(''),
   'rodape-pagina': () => RODAPE.pagina.map(([t, h]) => `<li>${link(t, h)}</li>`).join(''),
   'rodape-redes': () => RODAPE.redes.map(([t, h]) => `<li>${link(t, h)}</li>`).join(''),
 };
@@ -72,7 +81,6 @@ const monta = (html) => inclui(html)
   .replace(/%linhas:([\w.]+)%/g, (_, c) => linhas(campo(c)))
   .replace(/%letras:([\w.]+)%/g, (_, c) => letras(campo(c)))
   .replace(/%texto:([\w.]+)%/g, (_, c) => esc(campo(c)))
-  .replace(/%mailto:([\w.]+)%/g, (_, c) => esc(mailto(campo(c))))
   .replace(/%marca:([\w-]+)%/g, (_, c) => esc(MARCA[c] ?? ''));
 
 export default defineConfig({

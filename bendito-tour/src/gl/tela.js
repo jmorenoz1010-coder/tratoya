@@ -8,12 +8,12 @@
 // junto. La imagen y el texto tienen la misma suavidad que la foto a esa distancia. La pantalla se enciende como una
 // pantalla de verdad (un destello gris de la luz de fondo, dos parpadeos, llega la imagen), la cámara respira despacio
 // y entra con el scroll.
-import { contexto, programa, triangulo, textura, liga, cobre } from './gl.js';
+import { contexto, programa, triangulo, textura, atualiza, liga, cobre } from './gl.js';
 import { homografia, inversa, aplica, colunas } from './homografia.js';
 
 const DPR_MAX = 1.5;
-const LINHAS = 9.5;           // cuántas líneas de destinos caben a lo alto de la pantalla (letra de pantalla, no cartel)
-const VOLTA_LISTA = 46;       // segundos para que la lista dé una vuelta entera
+const LINHAS = 7.5;           // cuántas líneas de destinos caben a lo alto de la pantalla (letra de pantalla, no cartel)
+const VOLTA_LISTA = 16;       // segundos para que la lista dé una vuelta entera
 const BRILHO = 1.0;           // la luz de la pantalla (1 = los tonos del filme tal como son)
 const HALO = [0.015, 0.012];  // el halo de lente fuera de la imagen: cercano (color del borde) y ancho (el promedio)
 const MACIO = [0.8, 1.0];     // cuánto se suavizan filme y lista (sesgo de mipmap), para no quedar más nítidos que la foto
@@ -61,12 +61,12 @@ vec3 linear(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
 // dónde cae el punto c de la pantalla en el filme de la proa (con el balanceo del barco, un zoom lento y el agua cerca
 // de la proa corriendo)
 vec2 noFilme(vec2 c) {
-  float t = uTempo * uMovimento;
+  float t = 0.0;
   vec2 p = (c - 0.5) * vec2(uAspecto, 1.0);
   float giro = 0.0058 * sin(t * 0.69) + 0.0033 * sin(t * 1.17 + 1.3);
   p = mat2(cos(giro), sin(giro), -sin(giro), cos(giro)) * p;
   p.y += 0.0055 * sin(t * 0.83);
-  p /= 1.075 + 0.035 * (0.5 - 0.5 * cos(t * 6.2831 / 26.0));
+  p /= 1.02;
   vec2 f = vec2(0.5 + p.x / uFeedAsp, 0.5 + p.y);
   float perto = smoothstep(0.42, 0.95, f.y);
   f.x += (ruido(f * vec2(7.0, 11.0) + vec2(0.0, -t * 0.42)) - 0.5) * 0.0042 * perto;
@@ -76,7 +76,7 @@ vec2 noFilme(vec2 c) {
 vec3 graduaFilme(vec3 col) {
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, 0.84);
-  return mix(col, col * vec3(0.86, 1.02, 1.05), (1.0 - l) * 0.35);
+  return mix(col, col * vec3(0.86, 1.02, 1.05), (1.0 - l) * 0.35) * 0.74;   // un poco abajo, para que la lista se lea
 }
 
 // lo que muestra la pantalla, en sRGB: el filme y la lista (textura con el texto claro y la sombra oscura,
@@ -240,6 +240,8 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
   };
   let texFoto = null, texFeed = null, texLista = null, feedAsp = 16 / 9, listaEsc = [1, 1], vaza = [0, 0, 0];
   let raf = 0;
+  const video = feed instanceof HTMLVideoElement ? feed : null;
+  let quadroVideo = -1;
 
   function tamanhos() {
     const c = canvas.getBoundingClientRect();
@@ -267,6 +269,12 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
   function pinta() {
     if (!estado.pronto || gl.isContextLost()) return;
     const u = prog.u;
+    // el video de la tableta: sube el cuadro nuevo cuando hay uno
+    if (video && video.readyState >= 2 && video.currentTime !== quadroVideo) {
+      quadroVideo = video.currentTime;
+      feedAsp = video.videoWidth / video.videoHeight || feedAsp;
+      atualiza(gl, texFeed, video);
+    }
     prog.usa();
     estado.desloc = camera();
     gl.uniform1i(u.uFoto, liga(gl, texFoto, 0));
@@ -324,7 +332,7 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
 
   // las tres subidas en cuadros distintos (la foto, el filme, la lista), para que ninguna trabe el scroll
   const pronto = (async () => {
-    const [iFoto, iFeed] = await Promise.all([carrega(foto), carrega(feed), document.fonts?.ready]);
+    const [iFoto, iFeed] = await Promise.all([carrega(foto), carrega(video ? video.poster : feed), document.fonts?.ready]);
     await quadroSeguinte();
     texFoto = textura(gl, iFoto.fonte, { vira: iFoto.vira });
     await quadroSeguinte();

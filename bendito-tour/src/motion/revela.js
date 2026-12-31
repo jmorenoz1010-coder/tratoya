@@ -25,7 +25,7 @@ export function iniciaRevela() {
   document.fonts.ready.then(() => { blocos.forEach(parte); ScrollTrigger.refresh(); });
 
   // etiquetas y listas: los spans dentro de .corte, agrupados por bloque
-  const grupos = ['.agencia .cabeca', '.tela__rotulo', '.foco .cabeca', '.foco__titulo-num', '.servicos .cabeca', '.equipe .cabeca', '.contato .cabeca', '.contato__pergunta', '.contato__email', '.rodape__pagina', '.rodape__redes'];
+  const grupos = ['.agencia .cabeca', '.tela__rotulo', '.foco .cabeca', '.foco__titulo-num', '.servicos .cabeca', '.villa .cabeca', '.frota .cabeca', '.contato .cabeca', '.contato__pergunta', '.rodape__pagina', '.rodape__redes'];
   for (const sel of grupos) {
     for (const el of document.querySelectorAll(sel)) {
       const achadas = el.querySelectorAll('.corte > span');

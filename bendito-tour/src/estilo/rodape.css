@@ -1,29 +1,24 @@
 /* /07 contacto y el pie de página: negro, la pregunta y el correo grandes, el mapa de la página y la palabra gigante
    en el mar de noche (el mismo efecto de espuma del hero). */
-.rodape { background: #030809; color: var(--espuma); padding-top: 20svh; overflow: clip; }
+.rodape { background: #041317; color: var(--espuma); padding-top: 20svh; overflow: clip; }
 .contato { scroll-margin-top: var(--margem); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--vao); padding: 0 var(--margem); row-gap: calc(40 * var(--u)); }
 .contato .cabeca { grid-column: 1 / -1; padding: 0; }
 .contato .cabeca__rotulo { grid-column: 5 / span 2; }
 .contato .cabeca__lema { grid-column: 12; text-align: right; }
 .contato__pergunta { grid-column: 5 / span 7; font-size: calc(52 * var(--u)); line-height: 1.02; font-weight: 600; letter-spacing: -.024em; margin-top: calc(26 * var(--u)); }
-.contato__email { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; font-size: calc(52 * var(--u)); line-height: 1.02; font-weight: 600; letter-spacing: -.024em; }
-/* la dirección larga se parte en vez de pasarse del borde (en el celular caben unos 24 caracteres) */
-.contato__email a { grid-column: 5 / span 8; position: relative; justify-self: start; overflow-wrap: anywhere; }
-.contato__email a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.06em; height: max(2px, .05em); background: var(--sinal); transform: scaleX(0); transform-origin: right; transition: transform .6s var(--expo); }
-@media (hover: hover) and (pointer: fine) { .contato__email a:hover::after { transform: scaleX(1); transform-origin: left; } }
 
 .rodape__mapa {
   position: relative; z-index: 1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--vao);
   margin-top: 22svh; padding: calc(22 * var(--u)) var(--margem) 0; border-top: 1px solid var(--linha);
 }
-.rodape__simbolo { grid-column: 1; width: calc(40 * var(--u)); }
+.rodape__simbolo { grid-column: 1 / span 2; width: calc(110 * var(--u)); }
 .rodape__simbolo svg { width: 100%; height: auto; display: block; }
 .rodape__pagina { grid-column: 5 / span 2; display: grid; gap: .22em; }
-.rodape__redes { grid-column: 7 / span 2; display: grid; gap: .22em; }
+.rodape__redes { grid-column: 7 / span 2; display: grid; align-content: start; gap: .22em; }
 .rodape__pagina a, .rodape__redes a { transition: color .3s linear; }
 @media (hover: hover) and (pointer: fine) { .rodape__pagina a:hover, .rodape__redes a:hover { color: var(--sinal); } }
 
-.rodape__palavra { position: relative; margin-top: 12svh; height: calc(var(--palavra-pe, calc((100vw - 2 * var(--margem)) * .195)) * 1.04 + 4svh); }
+.rodape__palavra { position: relative; margin-top: 12svh; height: calc(var(--palavra-pe, calc((100vw - 2 * var(--margem)) * .135)) * 1.04 + 4svh); }
 /* el mar sube detrás del mapa (con espacio para que el barco pase sobre la palabra) y se pierde en el negro de arriba */
 .rodape__gl {
   position: absolute; left: 0; right: 0; bottom: 0; top: -34svh; width: 100%; height: calc(100% + 34svh);
@@ -33,7 +28,7 @@
 .rodape-vivo .rodape__gl { opacity: 1; }
 .rodape__palavra-txt {
   position: absolute; left: var(--margem); right: var(--margem); bottom: 0; text-align: center; white-space: nowrap;
-  font-size: var(--palavra-pe, calc((100vw - 2 * var(--margem)) * .195)); line-height: .9; font-weight: 700; letter-spacing: -.034em;
+  font-size: var(--palavra-pe, calc((100vw - 2 * var(--margem)) * .135)); line-height: .9; font-weight: 700; letter-spacing: -.034em;
 }
 .rodape__palavra-txt .l { display: inline-block; }
 .rodape__palavra-txt .base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
@@ -48,12 +43,11 @@
 .rodape__pe a { grid-column: 11 / span 2; justify-self: end; color: var(--espuma); }
 
 @media (max-width: 899px) {
+  .rodape__palavra { height: calc(var(--palavra-pe, 24vw) * 1.8 + 4svh); }
   .rodape { padding-top: 14svh; }
   .contato .cabeca__rotulo { grid-column: 1 / span 3; }
-  .contato__pergunta, .contato__email { font-size: calc(27 * var(--u)); }
+  .contato__pergunta { font-size: calc(27 * var(--u)); }
   .contato__pergunta { grid-column: 1 / -1; }
-  .contato__email { grid-template-columns: 1fr; }
-  .contato__email a { grid-column: 1; }
   .rodape__simbolo { grid-column: 1 / -1; margin-bottom: calc(24 * var(--u)); }
   .rodape__pagina { grid-column: 1 / span 2; gap: 0; }
   .rodape__pagina a, .rodape__redes a { display: block; padding-block: calc((44px - 1.12em) / 2); }

@@ -1,150 +1,157 @@
-// Todo lo de la marca está aquí: textos, rutas, operaciones, servicios, equipo y contactos. El vite.config.js arma el
-// HTML de las secciones con estos datos (<!-- @lista nome --> y %marca:campo%), y los módulos de motion leen el resto.
-// Para otra agencia de carga, cambia estos textos y las fotos de public/img/ (la guía del proyecto, "Personalizar"; las
-// recetas de las fotos y los scripts que las preparan vienen en el paquete, en arquivos/receitas/ y arquivos/fonte/).
+// Todo lo del negocio está aquí: textos, botes, paradas, servicios y contacto. El vite.config.js arma el HTML con estos
+// datos y los módulos de src/motion/ leen el resto. Aquí no hay tarifas a propósito: todo se cotiza por WhatsApp.
 
 export const MARCA = {
-  nome: 'Saltmere',
-  palavra: 'SALTMERE',                 // la palabra gigante del hero y del pie de página (en mayúsculas, como aparece)
-  descritor: 'Agencia de carga',
-  titulo: 'Saltmere · Agencia de carga marítima, aérea y terrestre',
-  descricao: 'Agencia de carga para importación y exportación: flete marítimo, aéreo y terrestre, despacho aduanal y almacenaje, de Manzanillo al mundo.',
-  chamada: ['Flete marítimo, aéreo y terrestre', 'para quien importa y exporta.'],
-  promessa: ['Del puerto de origen a la puerta del cliente,', 'con ruta, plazo y papeles en regla.'],
-  cta: 'Cotizar un flete',
-  email: 'cotiza@saltmere.ejemplo',
-  cidades: 'Manzanillo · CDMX · Nuevo Laredo',
-  instagram: '#',
-  linkedin: '#',
-  whatsapp: '#',
-  razao: 'Saltmere Agencia de Carga S.A. de C.V.',
+  nome: 'Bendito Tour',
+  palavra: ['BENDITO', 'TOUR'],        // en computador va en una línea; en celular, una palabra por línea
+  descritor: 'Paseos en bote · Cartagena',
+  titulo: 'Bendito Tour · Paseos en bote por Cartagena y las Islas del Rosario',
+  descricao: 'Tour 5 Islas, atardecer en la bahía y salidas a tu medida en Cartagena. Estrenamos El Villa, nuestro bote insignia. Reserva por WhatsApp.',
+  chamada: ['El Caribe se ve mejor', 'desde la proa.'],
+  promessa: ['Tour 5 Islas, atardeceres en la bahía', 'y un bote nuevo: El Villa.'],
+  cta: 'Reservar',
+  whatsapp: '573117178282',
+  telefono: '+57 311 717 8282',
+  cidades: 'Cartagena · Islas del Rosario · Barú',
+  instagram: 'https://www.instagram.com/benditotour.cartagena/',
   ano: '2026',
 };
+export const LINK_WA = `https://wa.me/${MARCA.whatsapp}`;
 
-// /02 la agencia: la etiqueta al lado y el párrafo grande
+// /02 la empresa
 export const SOBRE = {
-  rotulo: 'La agencia',
-  lema: ['Cotización en 24 horas,', 'rastreo hasta la puerta.'],
-  texto: 'Saltmere es una agencia de carga que mueve importaciones y exportaciones por mar, aire y carretera. Reservamos el espacio en el barco, el avión o el tráiler, nos encargamos de los papeles y la aduana, y seguimos cada contenedor hasta su destino, para que tu carga llegue a tiempo, completa y sin sorpresas.',
+  rotulo: 'Bendito Tour',
+  lema: ['Cuatro botes,', 'un mismo mar.'],
+  texto: 'Salimos de Cartagena hacia las islas con el bote para tu grupo, el capitán al timón y el hielo ya en la nevera. Tú traes a tu gente. De la ruta, el combustible y los flotadores nos encargamos nosotros.',
 };
 
-// la pantalla de las rutas: el puente de mando de un barco al atardecer (la foto del cockpit) y, en la pantalla de la
-// tableta de la foto, la película de la operación (la foto de la proa) con la lista de destinos corriendo encima. Por foto
-// del cockpit:
-//   cantos  las cuatro esquinas del vidrio de la pantalla en la foto, en px (sup. izq., sup. der., inf. der., inf. izq.),
-//           medidas por arquivos/fonte/cockpit/cantos.mjs; tamanho = ancho y alto de la foto en px
-//   ativa   la parte encendida del vidrio [izq, arriba, der, abajo], en fracción del vidrio (el resto es el borde negro)
-//   aspecto ancho / alto de la parte encendida (4:3 en el monitor y en la tableta)
-//   foco    el punto de la foto (fracción) que queda en el centro en el celular y hacia donde entra la cámara
-//   led     dónde está la lucecita del monitor en la foto, en px (ámbar apagado, azul claro encendido); opcional
-//   luzMesa cuánto ilumina la luz de la pantalla la mesa debajo de ella (0 si nada de la foto está delante de la pantalla)
-//   vidro   el reflejo del vidrio de la foto, igual encendida y apagada (por debajo de 1 quita un poco de un reflejo fuerte)
-//   zoomCelular la cámara en el celular, del inicio al fin de la escena fija (por debajo de 1 el marco no toca los bordes)
-// Para cambiar la foto: la guía del proyecto ("El cockpit") y arquivos/receitas/LEIA.md.
-const COCKPITS = {
-  monitor: {
-    foto: './img/cockpit/monitor.webp', fotoPequena: './img/cockpit/monitor-1600.webp', tamanho: [2752, 1536],
-    cantos: [[1123.2, 634.4], [1649.4, 634.8], [1651.2, 1019.7], [1112.3, 1019.5]],
-    ativa: [0.012, 0.016, 0.988, 0.984], aspecto: 4 / 3, foco: [0.504, 0.54], led: [1639, 1055.5],
-    luzMesa: 0.15, vidro: 0.85, zoomCelular: [0.92, 0.96],
-    alt: 'El puente de mando de un portacontenedores al atardecer, con la proa cargada y el mar por la ventana y, en la consola, el monitor mostrando el barco en el mar',
-  },
-  tablet: {
-    foto: './img/cockpit/tablet.webp', fotoPequena: './img/cockpit/tablet-1600.webp', tamanho: [2752, 1536],
-    cantos: [[1156.1, 477.9], [1710.4, 484.6], [1758.1, 905.1], [1210.9, 979.5]],
-    ativa: [0.072, 0.033, 0.928, 0.967], aspecto: 4 / 3, foco: [0.53, 0.475],
-    luzMesa: 0, vidro: 1, zoomCelular: [0.86, 0.9],
-    alt: 'El puente de mando de un portacontenedores al atardecer, con una tableta sujeta a un brazo en la consola mostrando el barco en el mar',
-  },
+// /03 El Villa: la vuelta de dron (public/img/giro) y el recorrido por las fotos con puntos que se tocan.
+// x, y = dónde está el detalle en la foto (0 a 1). Solo se afirma lo que se ve en las fotos.
+export const VILLA = {
+  rotulo: 'Nuevo en la flota',
+  nome: 'EL VILLA',
+  frases: [
+    ['Recién llegado', 'Nuestro nuevo bote insignia. Arrastra para darle la vuelta.'],
+    ['Dos Yamaha 300', 'Doble motor fuera de borda para salir temprano y llegar primero.'],
+    ['Proa abierta', 'Salas a los dos lados y espacio en el centro para todo el grupo.'],
+  ],
+  pista: 'Arrastra para girar',
+  explora: 'Recorre el bote',
+  vistas: [
+    { id: 'salas', nome: 'La proa', alt: 'La proa de El Villa vista desde arriba, con sofás grises a los dos lados', pontos: [
+      { x: .665, y: .25, t: 'Sala en L', d: 'Sofá acolchado en la proa, de frente al mar.' },
+      { x: .81, y: .427, t: 'Portavasos', d: 'Empotrados entre los puestos, a la mano.' },
+      { x: .47, y: .52, t: 'Piso despejado', d: 'Todo el centro libre para moverse y bailar.' },
+    ] },
+    { id: 'toldo', nome: 'El toldo', alt: 'El Villa desde arriba, con el toldo negro sobre el puesto de mando', pontos: [
+      { x: .75, y: .72, t: 'Toldo grande', d: 'Sombra sobre el mando y la sala de popa.' },
+      { x: .322, y: .368, t: 'Parlantes', d: 'Empotrados en la proa, mirando a la sala.' },
+      { x: .41, y: .60, t: 'Sofá corrido', d: 'Puestos corridos pegados a la borda.' },
+    ] },
+    { id: 'popa', nome: 'Los motores', alt: 'El Villa navegando a toda marcha frente a Bocagrande, visto desde la popa', pontos: [
+      { x: .455, y: .79, t: '2 Yamaha 300', d: 'Dos motores fuera de borda en la popa.' },
+      { x: .478, y: .752, t: 'Sillas de popa', d: 'Cuatro puestos con espaldar, detrás del mando.' },
+      { x: .60, y: .74, t: 'Sala bajo sombra', d: 'Sofá y parlantes a cubierto del toldo.' },
+    ] },
+    { id: 'anclado', nome: 'El perfil', alt: 'El Villa quieto en la bahía de Cartagena, de costado, con su nombre en el casco', pontos: [
+      { x: .51, y: .635, t: 'El Villa', d: 'El nombre va en el casco. Lo vas a reconocer en el muelle.' },
+      { x: .525, y: .565, t: 'Mando central', d: 'El capitán al medio, con vista a los dos lados.' },
+      { x: .36, y: .565, t: 'Proa alta', d: 'Corta la ola y mantiene seca la sala.' },
+    ] },
+  ],
+  botao: 'Reservar El Villa',
 };
 
+// el estudio: foto y video con dron. cantos = las esquinas del vidrio de la tableta en la foto (px)
+const C = 2; // la foto original medía 1280 de ancho; la publicada, 2560
 export const TELA = {
-  rotulo: ['Rutas activas', '22 destinos · 64 países'],
-  botao: 'Ver la operación',
-  cockpit: COCKPITS.tablet,      // la foto de la página (la del monitor queda guardada: ?cockpit=monitor en la dirección)
-  cockpits: COCKPITS,
-  destinos: [
-    'Róterdam', 'Hamburgo', 'Amberes', 'Valencia', 'Shanghái', 'Ningbo', 'Busan', 'Singapur', 'Jebel Ali',
-    'Miami', 'Houston', 'Nueva York', 'Cartagena', 'Callao', 'Buenos Aires', 'Montevideo', 'Asunción',
-    'Santiago', 'Lagos', 'Durban', 'Yokohama', 'Tánger',
-  ],
+  rotulo: ['Estudio a bordo', 'Se cotiza aparte'],
+  botao: 'Ver el video',
+  titulo: 'Tu paseo, grabado desde el aire.',
+  texto: 'Fotógrafo a bordo y dron sobre el bote. Se cotiza aparte del tour.',
+  pedir: 'Pedir foto y video',
+  cockpit: {
+    foto: './img/cockpit/timon.webp', fotoPequena: './img/cockpit/timon-1600.webp', tamanho: [2560, 1440],
+    cantos: [[498.8, 162.4], [802.9, 162.8], [802.9, 360.2], [497.6, 360.6]].map(([x, y]) => [x * C, y * C]),
+    ativa: [0.012, 0.016, 0.988, 0.984], aspecto: 1.52, foco: [0.508, 0.37],
+    luzMesa: 0.1, vidro: 0.9, zoomCelular: [0.94, 1],
+    alt: 'El timón de un bote al atardecer, con un dron sobre la consola y una tableta que muestra a El Villa navegando',
+  },
+  destinos: ['Foto con dron', 'Foto a bordo', 'Video con dron', 'Reel vertical', 'Video resumen'],
 };
 
-// /03 el método: dos párrafos y la tabla de números
+// /04 lo que va incluido
 export const FOCO = {
-  rotulo: 'El método',
+  rotulo: 'A bordo',
   textos: [
-    'Cada embarque tiene un analista de principio a fin. Cierra el booking, revisa la factura y el packing list antes de que salga la carga, tramita el pedimento de exportación o de importación y avisa de inmediato cuando el barco cambia de ventana.',
-    'En destino, negociamos los días libres del contenedor, agendamos el retiro en la terminal y entregamos con el seguro ya contratado. El cliente sigue todo por el rastreo, sin tener que llamar a nadie.',
+    'Todos nuestros paseos salen con lo básico resuelto. No tienes que buscar capitán, ni tanquear, ni cargar hielo.',
+    'La foto y el video profesional son un servicio aparte: dinos qué quieres guardar de ese día y te pasamos la cotización.',
   ],
-  numerosRotulo: 'En números',
+  numerosRotulo: 'En cada salida',
   numeros: [
-    ['TEUs movidos en 2025', '21,400'],
-    ['Toneladas por aire en 2025', '3,150'],
-    ['Países con agente aliado', '64'],
-    ['Embarques sin daños', '99.6%'],
+    ['Capitán', 'Incluido'],
+    ['Combustible', 'Incluido'],
+    ['Hielo', 'Incluido'],
+    ['Flotadores', 'Incluido'],
+    ['Foto y video profesional', 'Se cotiza aparte'],
   ],
 };
 
-// /04 operaciones: un caso por pantalla, la foto de fondo completa y el destino en letras gigantes. foto =
-// public/img/cases/<id>.webp; foco = dónde está el sujeto de la foto (object-position), usado en el celular, que recorta
-// la foto en vertical.
+// /05 las paradas del Tour 5 Islas y el atardecer: una por pantalla. plan = lo que se elige al tocar el enlace
 export const CASES = [
-  {
-    id: 'roterda', nome: 'Róterdam', foco: '58% 50%',
-    alt: 'Portacontenedores visto desde arriba cruzando el Atlántico, con la estela blanca detrás',
-    dados: [['Modalidad', 'Marítimo · FCL 40’'], ['Ruta', 'Veracruz → Róterdam'], ['Tránsito', '21 días'], ['Carga', 'Café verde en sacos']],
-  },
-  {
-    id: 'miami', nome: 'Miami', foco: '55% 50%',
-    alt: 'Avión carguero en la plataforma de noche, con la puerta de la nariz abierta y tarimas subiendo',
-    dados: [['Modalidad', 'Aéreo · perecederos'], ['Ruta', 'Bogotá → Miami'], ['Tránsito', '30 horas'], ['Carga', 'Flores de corte y fruta']],
-  },
-  {
-    id: 'santiago', nome: 'Santiago', foco: '50% 50%',
-    alt: 'Camiones subiendo las curvas de una carretera en los Andes al amanecer',
-    dados: [['Modalidad', 'Terrestre · transfronterizo'], ['Ruta', 'Mendoza → Santiago'], ['Tránsito', '2 días'], ['Carga', 'Camiones mineros']],
-  },
-  {
-    id: 'xangai', nome: 'Shanghái', foco: '60% 50%',
-    alt: 'Puerto de contenedores de noche, con las grúas encendidas sobre un barco bajo la lluvia',
-    dados: [['Modalidad', 'Marítimo · reefer'], ['Ruta', 'Manzanillo → Shanghái'], ['Tránsito', '26 días'], ['Carga', 'Carne de res congelada']],
-  },
-  {
-    id: 'pecem', nome: 'Altamira', foco: '50% 50%',
-    alt: 'Aspa gigante de aerogenerador izada desde la cubierta de un barco en el muelle al atardecer',
-    dados: [['Modalidad', 'Marítimo · carga de proyecto'], ['Ruta', 'Esbjerg → Altamira'], ['Tránsito', '23 días'], ['Carga', 'Aspas eólicas de 74 m']],
-  },
+  { id: 'bocachica', nome: 'Bocachica', foco: '56% 50%', plan: 'islas', alt: 'El fuerte de San Fernando de Bocachica visto desde el aire',
+    dados: [['Parada', '1 de 5'], ['Vas a ver', 'Túneles, cañones y murallas'], ['Con', 'Guía local']] },
+  { id: 'piscinita', nome: 'Piscinita', foco: '50% 34%', plan: 'islas', alt: 'Una persona con careta y snorkel entre peces rayados y coral',
+    dados: [['Parada', '2 de 5'], ['Vas a hacer', 'Snorkel'], ['Abajo', 'Peces y una avioneta sumergida']] },
+  { id: 'pirata', nome: 'Isla del Pirata', foco: '50% 45%', plan: 'islas', alt: 'La casa de Isla del Pirata con techo de palma, asoleadoras y muelle',
+    dados: [['Parada', '3 de 5'], ['Te espera', 'Playa privada'], ['En la isla', 'Coctel de bienvenida y almuerzo típico']] },
+  { id: 'cholon', nome: 'Cholón', foco: '62% 50%', plan: 'islas', alt: 'La laguna de Cholón desde el aire, con sombrillas de colores y botes',
+    dados: [['Parada', '4 de 5'], ['Ambiente', 'Música y fiesta en el agua'], ['También', 'Deportes náuticos']] },
+  { id: 'tranquila', nome: 'Tranquila', foco: '38% 45%', plan: 'islas', alt: 'Playa Tranquila desde el aire, con el agua verde y los botes',
+    dados: [['Parada', '5 de 5'], ['Playa', 'Playa Tranquila, Barú'], ['Para', 'Asolearse y comer fruta fresca']] },
+  { id: 'atardecer', nome: 'Sunset', foco: '50% 78%', plan: 'sunset', alt: 'El sol cayendo detrás de los edificios de Cartagena, visto desde el muelle',
+    dados: [['Otro tour', 'Atardecer'], ['Dónde', 'La bahía de Cartagena'], ['A la vista', 'El sol cayendo sobre la ciudad']] },
 ];
-export const CASES_ROTULO = 'Operaciones';
-export const CASES_LINK = 'Cotizar esta ruta';
+export const CASES_ROTULO = 'Tour 5 Islas y atardecer';
 
-// /05 servicios: las palabras gigantes que giran como en un tambor
+// /06 los servicios en palabras gigantes; cada una deja lista la reserva con esa opción
 export const SERVICOS = {
-  rotulo: 'Servicios',
-  itens: ['Marítimo', 'Aéreo', 'Terrestre', 'Aduana', 'Almacenaje'],
-};
-
-// /06 equipo: el párrafo sobre la foto y cada socio, con la franja de la foto donde está (x de 0 a 1)
-export const EQUIPE = {
-  rotulo: 'El equipo',
-  texto: 'Marina pasó doce años en los muelles de Manzanillo, Tomás viene de la carga aérea de la Ciudad de México y Delia conoce cada aduana de la frontera norte. En 2011 los tres juntaron lo que sabían en una sola agencia.',
-  pessoas: [
-    { nome: 'Marina Acevedo', cargo: 'Socia · marítimo', foco: 'FCL, LCL y carga de proyecto', email: 'marina@saltmere.ejemplo', x: [0, 0.36] },
-    { nome: 'Tomás Reyes', cargo: 'Socio · aéreo', foco: 'Perecederos, farma y urgentes', email: 'tomas@saltmere.ejemplo', x: [0.36, 0.66] },
-    { nome: 'Delia Navarro', cargo: 'Socia · terrestre', foco: 'Transfronterizo y carga dedicada', email: 'delia@saltmere.ejemplo', x: [0.66, 1] },
+  rotulo: '¿Qué quieres hacer?',
+  itens: [
+    { p: 'Islas', plan: 'islas', d: 'Reservar el Tour 5 Islas' },
+    { p: 'Sunset', plan: 'sunset', d: 'Reservar el tour del atardecer' },
+    { p: 'A medida', plan: 'medida', d: 'Armar un paseo a tu medida' },
+    { p: 'Foto', extra: 'foto', d: 'Pedir foto profesional' },
+    { p: 'Video', extra: 'video', d: 'Pedir video profesional' },
   ],
 };
 
-// /07 contacto
-export const CONTATO = {
-  rotulo: 'Contacto',
-  pergunta: ['Mándanos origen, destino y qué lleva la carga.', 'Cotizamos en menos de 24 horas.'],
+// /07 la flota. max = cupo que dice el folleto (El Villa: por confirmar, por eso null)
+export const FROTA = {
+  rotulo: 'La flota',
+  botes: [
+    { id: 'villa', nome: 'El Villa', novo: true, foto: 'villa/anclado', foco: '50% 60%', max: null, dados: ['2 Yamaha 300', 'Toldo y sala en proa', 'Consulta el cupo'], alt: 'El Villa quieto en la bahía' },
+    { id: 'bendito', nome: 'Bendito', foto: 'flota/bendito-1', foco: '34% 60%', max: 35, dados: ['Hasta 35 personas', '2 Yamaha 300 HP', 'Baño, ducha y sonido'], alt: 'El bote Bendito navegando frente a Bocagrande' },
+    { id: 'singapur', nome: 'Singapur', foto: 'flota/singapur-1', foco: '55% 60%', max: 25, dados: ['Hasta 25 personas', '2 Suzuki 200 HP', 'Toldo y sonido'], alt: 'El bote Singapur navegando frente a la ciudad' },
+    { id: 'monkey', nome: 'Monkey King', foto: 'flota/monkey-1', foco: '54% 60%', max: 10, dados: ['Hasta 10 personas', '2 Suzuki 115 HP', 'Para grupos pequeños'], alt: 'El bote Monkey King con sus sofás naranja' },
+  ],
 };
 
-// el pie de página: enlaces de la página y redes
+// /08 la reserva: arma el mensaje y lo abre en WhatsApp
+export const RESERVA = {
+  rotulo: 'Reserva',
+  pergunta: ['Arma tu día de mar.', 'Te respondemos por WhatsApp.'],
+  planos: [
+    { id: 'islas', t: 'Tour 5 Islas', d: 'Bocachica, Piscinita, Isla del Pirata, Cholón y Playa Tranquila' },
+    { id: 'sunset', t: 'Sunset', d: 'El atardecer en la bahía' },
+    { id: 'medida', t: 'A tu medida', d: 'Tú escoges las paradas' },
+  ],
+  paradas: ['Bocachica', 'Piscinita', 'Isla del Pirata', 'Cholón', 'Playa Tranquila'],
+  extras: [{ id: 'foto', t: 'Foto a bordo' }, { id: 'dron', t: 'Foto con dron' }, { id: 'video', t: 'Video profesional' }, { id: 'reel', t: 'Reel vertical' }],
+};
+
 export const RODAPE = {
-  pagina: [['Inicio', '#inicio'], ['La agencia', '#agencia'], ['Operaciones', '#operacoes'], ['Servicios', '#servicos'], ['Equipo', '#equipe'], ['Contacto', '#contato']],
-  redes: [['Instagram', MARCA.instagram], ['LinkedIn', MARCA.linkedin], ['WhatsApp', MARCA.whatsapp]],
+  pagina: [['Inicio', '#inicio'], ['El Villa', '#villa'], ['Estudio', '#estudio'], ['Las paradas', '#operacoes'], ['La flota', '#flota'], ['Reservar', '#contato']],
+  redes: [['Instagram', MARCA.instagram], ['WhatsApp', LINK_WA]],
   voltar: 'Volver arriba',
 };

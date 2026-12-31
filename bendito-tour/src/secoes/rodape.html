@@ -1,12 +1,29 @@
 <footer class="rodape" data-rolagem="fim">
   <section class="contato" id="contato" aria-labelledby="contato-titulo">
     <div class="cabeca grao-p">
-      <p class="cabeca__num" aria-hidden="true"><span class="corte"><span>/06</span></span></p>
-      <h2 class="cabeca__rotulo" id="contato-titulo"><span class="corte"><span>%texto:CONTATO.rotulo%</span></span></h2>
+      <p class="cabeca__num" aria-hidden="true"><span class="corte"><span>/08</span></span></p>
+      <h2 class="cabeca__rotulo" id="contato-titulo"><span class="corte"><span>%texto:RESERVA.rotulo%</span></span></h2>
       <p class="cabeca__lema" aria-hidden="true"><span class="corte"><span>%marca:nome%</span></span></p>
     </div>
-    <p class="contato__pergunta grao-m">%linhas:CONTATO.pergunta%</p>
-    <p class="contato__email grao-m"><a href="%mailto:MARCA.email%"><span class="corte"><span>%marca:email%</span></span></a></p>
+    <p class="contato__pergunta grao-m">%linhas:RESERVA.pergunta%</p>
+    <form class="reserva" id="reserva" novalidate>
+      <fieldset class="reserva__bloco"><legend>1. El plan</legend><div class="opcoes opcoes--planos"><!-- @lista r-planos --></div>
+        <div class="reserva__paradas" hidden><p>¿Qué paradas quieres?</p><div class="opcoes"><!-- @lista r-paradas --></div></div></fieldset>
+      <fieldset class="reserva__bloco"><legend>2. El bote</legend><div class="opcoes"><!-- @lista r-botes --></div></fieldset>
+      <fieldset class="reserva__bloco reserva__bloco--dia"><legend>3. El día</legend>
+        <div class="cal"><div class="cal__topo"><button type="button" class="cal__antes" aria-label="Mes anterior">←</button><p class="cal__mes" aria-live="polite"></p><button type="button" class="cal__depois" aria-label="Mes siguiente">→</button></div>
+        <div class="cal__semana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal__dias"></div></div></fieldset>
+      <fieldset class="reserva__bloco"><legend>4. El grupo</legend>
+        <div class="conta"><button type="button" class="conta__menos" aria-label="Quitar una persona">−</button><output class="conta__n" aria-live="polite">6</output><button type="button" class="conta__mais" aria-label="Agregar una persona">+</button><span>personas</span></div>
+        <p class="reserva__aviso" role="status"></p>
+        <p class="reserva__sub">Foto y video, se cotiza aparte</p><div class="opcoes"><!-- @lista r-extras --></div></fieldset>
+      <div class="reserva__final">
+        <label class="reserva__nome">¿A nombre de quién?<input type="text" name="nome" autocomplete="name" maxlength="60" placeholder="Tu nombre"></label>
+        <p class="reserva__resumo" aria-live="polite"></p>
+        <a class="reserva__envia" href="https://wa.me/%marca:whatsapp%" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <p class="reserva__nota">Es una solicitud. Confirmamos disponibilidad y te cotizamos por el chat.</p>
+      </div>
+    </form>
   </section>
   <nav class="rodape__mapa grao-p" aria-label="Pie de página">
     <a class="rodape__simbolo" href="#inicio" aria-label="%marca:nome%, volver al inicio"><!-- @svg simbolo --></a>
@@ -18,7 +35,7 @@
     <p class="rodape__palavra-txt grao-g">%letras:MARCA.palavra%</p>
   </div>
   <div class="rodape__pe grao-p">
-    <p><span class="corte"><span>%marca:razao%</span></span></p>
+    <p><span class="corte"><span>WhatsApp %marca:telefono%</span></span></p>
     <p><span class="corte"><span>%marca:cidades%</span></span></p>
     <p><span class="corte"><span>© %marca:ano% %marca:nome%</span></span></p>
     <a href="#inicio"><span class="corte"><span>%texto:RODAPE.voltar%</span></span></a>

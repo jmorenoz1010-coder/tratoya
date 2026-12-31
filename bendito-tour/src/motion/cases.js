@@ -46,9 +46,16 @@ export function iniciaCases() {
 
   // en el celular, el nombre más largo cabe en el ancho
   const ajusta = () => {
-    if (innerWidth >= 900) return;
     const nomes = document.querySelectorAll('.case__nome');
     if (!nomes.length) return;
+    // en computador solo se encoge el nombre que no cabe
+    for (const n of nomes) {
+      n.style.fontSize = '';
+      if (innerWidth < 900) continue;
+      const livre = innerWidth * 0.93 - 2 * n.offsetLeft;   // con sitio para el 03 / 05 de la esquina
+      if (n.offsetWidth > livre) n.style.fontSize = `${((parseFloat(getComputedStyle(n).fontSize) * livre) / n.offsetWidth).toFixed(1)}px`;
+    }
+    if (innerWidth >= 900) return;
     // el margen real (el left del nombre), no el texto de la variable CSS
     const util = innerWidth - 2 * (parseFloat(getComputedStyle(nomes[0]).left) || 16);
     let menor = Infinity;

@@ -1,0 +1,35 @@
+/* /07 la flota: cuatro paneles a pantalla completa; el activo se abre y muestra la ficha */
+.frota { height: 100svh; min-height: 520px; overflow: clip; color: var(--espuma); background: var(--abismo); isolation: isolate; }
+.frota .cabeca { position: absolute; top: var(--margem); left: 0; right: 0; z-index: 3; pointer-events: none; }
+.frota__botes { position: absolute; inset: 0; display: flex; }
+.bote { position: relative; flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; cursor: pointer; transition: flex-grow 1s var(--expo); }
+.bote + .bote { border-left: 1px solid rgba(238, 245, 243, .28); }
+.bote.ativo { flex-grow: 4.6; cursor: default; }
+.bote img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.35) brightness(.62); transition: filter .6s linear; }
+.bote.ativo img { filter: none; }
+.bote::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(4, 22, 26, .6), rgba(4, 22, 26, 0) 30%, rgba(4, 22, 26, 0) 52%, rgba(4, 22, 26, .8)); }
+.bote__abre { position: absolute; inset: 0; z-index: 1; width: 100%; text-align: left; cursor: inherit; }
+.bote__abre:focus-visible { outline-offset: -6px; }
+.bote__nome {
+  position: absolute; left: var(--margem); bottom: calc(var(--margem) + 4px); transform-origin: 0 100%; white-space: nowrap; line-height: 1; font-weight: 700; letter-spacing: -.03em;
+  font-size: calc(25 * var(--u)); transition: font-size .9s var(--expo), bottom .9s var(--expo);
+}
+.bote.ativo .bote__nome { font-size: calc(118 * var(--u)); bottom: calc(var(--margem) + 64px); }
+.bote__novo { position: absolute; left: var(--margem); top: calc(var(--margem) + 3em); background: var(--sinal); color: var(--abismo); font-size: var(--rotulo); font-weight: 600; line-height: 1; padding: .5em .65em; text-transform: uppercase; }
+.bote__ficha {
+  position: absolute; left: var(--margem); right: var(--margem); bottom: calc(var(--margem) - 12px); z-index: 2; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 1.5em;
+  font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .2s linear, visibility 0s linear .2s; pointer-events: none;
+}
+.bote.ativo .bote__ficha { opacity: 1; visibility: visible; transition: opacity .5s linear .35s, visibility 0s linear .35s; }
+.bote__ficha ul { display: flex; gap: calc(34 * var(--u)); }
+.bote__ficha a { pointer-events: auto; min-height: 44px; display: inline-flex; align-items: center; gap: .4em; }
+@media (hover: hover) and (pointer: fine) { .bote__ficha a:hover { color: var(--sinal); } }
+@media (max-width: 899px) {
+  .frota__botes { flex-direction: column; top: calc(var(--margem) + 34px); bottom: calc(2 * var(--margem) + 48px); }
+  .bote + .bote { border-left: 0; border-top: 1px solid rgba(238, 245, 243, .28); }
+  .bote__nome { font-size: calc(24 * var(--u)); bottom: 50%; translate: 0 50%; transition: none; }
+  .bote.ativo .bote__nome { font-size: calc(50 * var(--u)); bottom: 100px; translate: 0 0; }
+  .bote__novo { top: 14px; left: auto; right: var(--margem); }
+  .bote__ficha { bottom: 8px; flex-direction: column; align-items: flex-start; gap: 0; }
+  .bote__ficha ul { flex-wrap: wrap; gap: .2em 1.4em; }
+}
