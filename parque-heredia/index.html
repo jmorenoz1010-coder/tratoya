@@ -13,8 +13,6 @@
   <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
-  <!-- la franja institucional: fija arriba en todas las páginas -->
-  <div class="institucional"><img src="/src/media/escudo.webp" width="34" height="34" alt="Escudo del Distrito de Cartagena de Indias"><p><b>Secretaría de Educación</b><span>Distrito de Cartagena de Indias</span></p></div>
   <!-- la portada: el primer cuadro del video y el botón de deslizar en el centro. Al completarlo, el video cruza la puerta y termina en blanco -->
   <header class="portada" data-portada>
     <h1 class="sr">Admisiones 2027, Institución Educativa Parque Heredia, Cartagena</h1>
@@ -31,7 +29,6 @@
       <div class="portada__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Desliza y consulta</a></div>
       <p class="portada__pie">Admisiones 2027</p>
     </div>
-    <a class="credito credito--portada" href="https://gruponexen.com" target="_blank" rel="noopener"><img src="/src/media/nexen.webp" width="22" height="22" alt=""><span>Desarrollado por <b>Grupo NEXEN</b></span><span class="sr"> (se abre en otra pestaña)</span></a>
     <div class="blanco"></div>
     <button class="saltar" type="button" data-saltar hidden>Saltar</button>
   </header>
@@ -93,7 +90,11 @@
       </div>
     </aside>
   </main>
-  <footer class="pie"><a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><img src="/src/media/nexen.webp" width="22" height="22" alt=""><span>Desarrollado por <b>Grupo NEXEN</b></span><span class="sr"> (se abre en otra pestaña)</span></a></footer>
+  <!-- los dos logos, en las esquinas de abajo y sin fondo, en todas las páginas -->
+  <footer class="pie">
+    <p class="sed"><img src="/src/media/escudo.webp" width="26" height="26" alt="Escudo de Cartagena de Indias">Secretaría de Educación</p>
+    <a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><span>Desarrollado por </span><img src="/src/media/nexen.webp" width="17" height="17" alt="">Grupo NEXEN<span class="sr"> (se abre en otra pestaña)</span></a>
+  </footer>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
