@@ -32,8 +32,8 @@
     <svg class="garabato garabato--uno" viewBox="0 0 180 140" aria-hidden="true"><path pathLength="1" d="M8 118C30 136 64 128 70 104 76 82 50 76 44 94 38 114 70 124 100 112c24-10 42-16 64-22"/></svg>
     <svg class="garabato garabato--dos" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 4c1 10 6 15 16 16-10 1-15 6-16 16-1-10-6-15-16-16C14 19 19 14 20 4Z"/></svg>
     <div class="presenta__centro">
-      <p class="lenguas" aria-hidden="true"><b data-luz="es" class="es-esta">ES</b><b data-luz="en">EN</b><b data-luz="fr">FR</b><span class="con-mouse">Pase el cursor sobre los textos</span><span class="con-dedo">Toque los textos</span></p>
-      <h1 class="lema" data-g><span data-en="Lookup" data-fr="Plateforme">Plataforma</span> <span class="lema__sol" data-en="platform" data-fr="de résultats">de consulta</span> <span class="lema__hueco" data-en="for admitted" data-fr="des élèves">de estudiantes</span> <span class="lema__parche" data-en="students" data-fr="admis">admitidos</span></h1>
+      <p class="lenguas" aria-hidden="true" data-lenguas><b data-luz="es" class="es-esta">ES</b><b data-luz="en">EN</b><b data-luz="fr">FR</b><span class="pista-toque"><i></i><span class="con-mouse">Pase el cursor sobre los textos</span><span class="con-dedo">Toque los textos</span></span></p>
+      <h1 class="lema" data-g data-lema><span data-en="Lookup" data-fr="Plateforme">Plataforma</span> <span class="lema__sol" data-en="platform" data-fr="de résultats">de consulta</span> <span class="lema__hueco" data-en="for admitted" data-fr="des élèves">de estudiantes</span> <span class="lema__parche" data-en="students" data-fr="admis">admitidos</span></h1>
       <p class="presenta__texto" data-g data-en="Admissions 2027. Check whether the student was admitted, the assigned grade, the date of the appointment and the required documents." data-fr="Admissions 2027. Vérifiez si l’élève a été admis, la classe attribuée, la date du rendez-vous et les documents à présenter.">Admisiones 2027. Consulte si el estudiante fue admitido, el grado asignado, la fecha de atención y los documentos que debe presentar.</p>
       <div class="presenta__botones">
         <a class="pildora" href="#como" data-ir="1" data-g><span data-en="How it works" data-fr="Mode d’emploi">Cómo funciona</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
@@ -49,13 +49,12 @@
         <li data-g><img src="/src/media/mochila.webp" alt="" draggable="false"><div><b>2</b><h3 data-en="See the result" data-fr="Voyez le résultat">Conozca el resultado</h3><p data-en="Admission status and assigned grade." data-fr="L’admission et la classe attribuée.">Estado de la admisión y grado asignado.</p></div></li>
         <li data-g><img src="/src/media/livros.webp" alt="" draggable="false"><div><b>3</b><h3 data-en="Come on your date" data-fr="Venez à la date fixée">Asista en su fecha</h3><p data-en="Exact day for that grade and required documents." data-fr="Jour exact de la classe et documents à présenter.">Día exacto según el grado y documentos requeridos.</p></div></li>
       </ol>
-      <a class="pildora pildora--verde" href="#consulta" data-ir="2" data-g data-en="Go to the lookup" data-fr="Aller à la consultation">Ir a la consulta</a>
+      <div class="como__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Deslice y consulte</a></div>
     </div>
   </section>
 
-  <!-- la portada: el primer cuadro del video y el botón de deslizar en el centro. Al completarlo, el video cruza la puerta y termina en blanco -->
+  <!-- la entrada del colegio: no se llega bajando, aparece al completar el botón de deslizar. El video cruza la puerta y termina en blanco -->
   <section class="portada bloque" data-portada data-bloque aria-label="Entrada del colegio">
-    <h2 class="sr">Entrar a la consulta</h2>
     <div class="escena" data-escena>
       <picture>
         <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/src/media/entrada-movil.avif">
@@ -65,15 +64,11 @@
       </picture>
       <video data-video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
     </div>
-    <div class="portada__centro">
-      <div class="portada__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Deslice y consulte</a></div>
-      <p class="portada__pie">Admisiones 2027</p>
-    </div>
     <div class="blanco"></div>
-    <button class="saltar" type="button" data-saltar hidden>Saltar</button>
   </section>
   </div>
-  <i class="tope" style="--i:0"></i><i class="tope" style="--i:1"></i><i class="tope" style="--i:2"></i>
+  <i class="tope" style="--i:0"></i><i class="tope" style="--i:1"></i>
+  <button class="saltar" type="button" data-saltar hidden>Saltar</button>
   </div>
 
   <main class="consulta" data-consulta>
@@ -130,7 +125,7 @@
   </main>
   <!-- el crédito, en la esquina de abajo y sin fondo, en todas las páginas -->
   <footer class="pie">
-    <a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><span>Desarrollado por </span><img src="/src/media/nexen.webp" width="17" height="17" alt="">Grupo NEXEN<span class="sr"> (se abre en otra pestaña)</span></a>
+    <a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><span>Diseño y desarrollo:</span> <img src="/src/media/nexen.webp" width="17" height="17" alt="">Grupo NEXEN<span class="sr"> (se abre en otra pestaña)</span></a>
   </footer>
   <script type="module" src="/src/main.js"></script>
 </body>

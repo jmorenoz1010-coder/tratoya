@@ -1,5 +1,5 @@
-// La portada. Muestra el primer cuadro del video como imagen (liviana, pinta de una vez) y trae el video en segundo plano.
-// Al deslizar el botón se reproduce desde ese mismo cuadro, termina en blanco y el blanco es el fondo de la consulta.
+// La entrada al colegio. El video se trae en segundo plano; al deslizar el botón del bloque "Cómo consultar", la entrada
+// aparece con el cambio en 3D (primero como imagen), el video se reproduce desde ese mismo cuadro, termina en blanco y el blanco es el fondo de la consulta.
 // Si todavía no ha bajado, el botón espera girando; solo tras una espera larga se salta, para que nadie quede sin consultar.
 import ancho from './media/entrada.mp4';
 import alto from './media/entrada-movil.mp4';
@@ -10,15 +10,15 @@ import { boton as montaBoton } from './boton.jsx';
 const PACIENCIA = 20000; // ms que se espera la descarga antes de pasar al formulario
 const ATASCO = 3000; // ms con el video detenido antes de rendirse
 const DURA = 3.2;    // s del paseo
+const CRUCE = 420;    // ms del paso 3D antes de que arranque el paseo
 const COLA = 0.5;    // s finales del video que se funden con el blanco (igual que la transición de .blanco)
 
 export function portada({ alLlegar, alSalir, adelanta, bloques }) {
   const raiz = document.documentElement;
   const sec = document.querySelector('[data-portada]'), escena = sec.querySelector('[data-escena]');
-  const video = sec.querySelector('video'), saltar = sec.querySelector('[data-saltar]');
+  const video = sec.querySelector('video'), saltar = document.querySelector('[data-saltar]');
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
   const vertical = matchMedia('(max-aspect-ratio: 4/5)');
-  const pie = sec.querySelector('.portada__pie'), textoPie = pie.textContent;
   let viaje = null, listo = null, paseo = null, lista = false;
 
   async function baja(url) {
@@ -61,17 +61,21 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
     const este = viaje = {};
     if (lista) { arranca(este); return; }
     saltar.hidden = false;
-    pie.textContent = 'Abriendo la puerta…';
     return Promise.race([prepara(), new Promise((_, no) => setTimeout(no, PACIENCIA))])
       .then(() => { if (viaje === este) arranca(este); }, () => { if (viaje === este) llega(); });
   }
 
   function arranca(este) {
+    raiz.classList.add('viajando');
     // en el celular la imagen no llena el alto: al arrancar, la cámara se acerca hasta llenarlo
     escena.style.setProperty('--acerca', Math.max(1, sec.clientHeight / escena.offsetHeight).toFixed(4));
-    raiz.classList.add('viajando');
+    bloques.cruza();
     saltar.hidden = false;
     saltar.focus({ preventScroll: true });
+    este.cruce = setTimeout(() => { if (viaje === este) camina(este); }, CRUCE);
+  }
+
+  function camina(este) {
     este.t = -1; este.vivo = performance.now();
     if (paseo) { anima(este); return; }
     video.play().then(() => { if (viaje === este) este.cuadro = requestAnimationFrame(sigue); }, async () => {
@@ -110,7 +114,7 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
   }
 
   function termina() {
-    if (viaje) { cancelAnimationFrame(viaje.cuadro); clearTimeout(viaje.fin); clearTimeout(viaje.fin0); }
+    if (viaje) { cancelAnimationFrame(viaje.cuadro); clearTimeout(viaje.fin); clearTimeout(viaje.fin0); clearTimeout(viaje.cruce); }
     viaje = null;
   }
 
@@ -127,13 +131,12 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
   }
 
   /** la dirección manda: con #consulta, el formulario; sin él, la portada (así funciona el botón "atrás") */
-  function muestra(bloque = 2) {
+  function muestra(bloque = 1) {
     const en = location.hash === '#consulta';
     raiz.classList.toggle('en-consulta', en);
     raiz.classList.remove('viajando');
     sec.classList.remove('en-marcha', 'en-blanco');
     saltar.hidden = true;
-    pie.textContent = textoPie;
     sec.querySelector('.paseo')?.remove();
     video.pause();
     if (video.readyState) video.currentTime = 0;
@@ -141,11 +144,11 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
     alSalir(); // al volver al inicio no queda nada de la última consulta
     bloques.salta(bloque);
     trae(); boton.regresa();
-    if (bloque === 2) boton.enfoca();
+    if (bloque === 1) boton.enfoca();
   }
 
-  const boton = montaBoton(sec.querySelector('[data-consultar]'), {
-    label: 'Deslice y consulte', confirmedLabel: '¡Adelante!', hint: 'Arrastre hasta el final o presione Enter para consultar el resultado.', onConfirm: sale, toques: 2,
+  const boton = montaBoton(document.querySelector('[data-consultar]'), {
+    label: 'Deslice y consulte', confirmedLabel: '¡Adelante!', loadingLabel: 'Abriendo la puerta…', hint: 'Arrastre hasta el final o presione Enter para consultar el resultado.', onConfirm: sale, toques: 2,
   });
   saltar.addEventListener('click', llega);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && viaje) llega(); });

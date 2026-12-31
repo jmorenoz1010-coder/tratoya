@@ -32,4 +32,5 @@ Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-a
 ## Encabezado e idiomas
 - El encabezado (`.cab`) usa el logo original de la Secretaría: el escudo y su letra (`sed-letra.webp`, como máscara para que se vea blanca u oscura).
 - `src/idiomas.js`: los textos con `data-en` y `data-fr` pasan a inglés y francés con el mouse encima, o al tocarlos en el celular, y vuelven solos al español. Fechas, documentos y avisos quedan siempre en español.
-- El botón Atrás va del resultado al formulario, del formulario a la entrada y de ahí bloque por bloque.
+- El botón Atrás va del resultado al formulario, del formulario a los pasos y de ahí al inicio.
+- El inicio tiene dos bloques. El botón de deslizar está en el segundo y, al completarlo, entra directo el video de la puerta.

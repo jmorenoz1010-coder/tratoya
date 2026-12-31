@@ -15,11 +15,11 @@ const inicio = bloques();
 const { vuelve } = portada({ alLlegar: ficha.entra, alSalir: ficha.limpia, adelanta, bloques: inicio });
 idiomas();
 
-// el botón Atrás: del resultado al formulario, del formulario a la entrada y de ahí, bloque por bloque, al principio
+// el botón Atrás: del resultado al formulario, del formulario a los pasos y de ahí al principio
 document.querySelector('[data-atras]').addEventListener('click', () => {
   if (location.hash !== '#consulta') inicio.ir(inicio.activo() - 1);
   else if (ficha.enResultado()) ficha.otra();
-  else vuelve(2);
+  else vuelve(1);
 });
 
 // con mouse, los útiles se mueven apenas, cada uno según su profundidad

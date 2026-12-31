@@ -6,13 +6,13 @@ const lim = (x, a, b) => Math.min(b, Math.max(a, x));
 
 export function bloques() {
   const raiz = document.documentElement, pista = document.querySelector('[data-pista]');
-  const caras = [...pista.querySelectorAll('[data-bloque]')], N = caras.length;
+  const caras = [...pista.querySelectorAll('[data-bloque]')], N = caras.length - 1; // la última, la entrada del colegio, no se alcanza bajando: la trae cruza()
   const plano = matchMedia('(max-height: 519px), (prefers-reduced-motion: reduce)');
-  let avance = 0, antes = 0, cuadro = 0, activo = -1;
+  let avance = 0, antes = 0, cuadro = 0, activo = -1, forzado = null;
 
   const visible = () => !raiz.classList.contains('en-consulta');
   const paso = () => (pista.offsetHeight - pista.firstElementChild.offsetHeight) / (N - 1);
-  const meta = () => (plano.matches ? caras.reduce((m, c, i) => (c.getBoundingClientRect().top <= innerHeight / 2 ? i : m), 0) : lim(scrollY / paso(), 0, N - 1));
+  const meta = () => forzado ?? (plano.matches ? caras.slice(0, N).reduce((m, c, i) => (c.getBoundingClientRect().top <= innerHeight / 2 ? i : m), 0) : lim(scrollY / paso(), 0, N - 1));
 
   function pon(cara, p) {
     const H = pista.firstElementChild.offsetHeight, quieto = Math.abs(p) < 0.002, fuera = Math.abs(p) >= 0.995;
@@ -60,8 +60,13 @@ export function bloques() {
 
   const lugar = (i) => (plano.matches ? caras[i].getBoundingClientRect().top + scrollY : i * paso());
   function ir(i) { scrollTo({ top: lugar(lim(i, 0, N - 1)), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  /** el paso 3D hasta la entrada del colegio, al completar el botón */
+  function cruza() { forzado = N; despierta(); }
   /** sin animación, para volver de la consulta */
-  function salta(i) { scrollTo({ top: lugar(i), behavior: 'instant' }); avance = i; pinta(); }
+  function salta(i) {
+    forzado = null;
+    scrollTo({ top: lugar(i), behavior: 'instant' }); avance = i; pinta();
+  }
 
   addEventListener('scroll', despierta, { passive: true });
   addEventListener('resize', () => { if (visible()) { avance = meta(); pinta(); } });
@@ -91,5 +96,5 @@ export function bloques() {
 
   history.scrollRestoration = 'manual';
   if (visible()) salta(0);
-  return { ir, salta, activo: () => activo };
+  return { ir, salta, cruza, activo: () => activo };
 }

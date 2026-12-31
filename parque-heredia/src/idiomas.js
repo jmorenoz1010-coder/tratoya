@@ -35,7 +35,10 @@ function descifra(el, texto) {
 
 export function idiomas() {
   const estado = new WeakMap(); // grupo -> { i, reloj, dentro }
-  const luces = document.querySelectorAll('[data-luz]');
+  const luces = document.querySelectorAll('[data-luz]'), lema = document.querySelector('[data-lema]'), guia = document.querySelector('[data-lenguas]');
+  /** [el grupo que cambia, la zona que lo dispara]: la fila ES EN FR también mueve el título */
+  const busca = (t) => { const g = t.closest?.('[data-g]'); return g ? [g, g] : t.closest?.('[data-lenguas]') ? [lema, guia] : []; };
+  const usada = () => guia.classList.add('ya'); // ya entendió: la guía deja de llamar la atención
 
   function pon(g, i) {
     const e = estado.get(g);
@@ -54,16 +57,16 @@ export function idiomas() {
 
   document.addEventListener('pointerover', (ev) => {
     if (ev.pointerType !== 'mouse') return;
-    const g = ev.target.closest?.('[data-g]');
-    if (!g || g.contains(ev.relatedTarget)) return;
-    const e = de(g), sigue = () => { pon(g, (e.i + 1) % 3); e.reloj = setTimeout(sigue, PASEO); };
+    const [g, zona] = busca(ev.target);
+    if (!g || zona.contains(ev.relatedTarget)) return;
+    const e = de(g), sigue = () => { usada(); pon(g, (e.i + 1) % 3); e.reloj = setTimeout(sigue, PASEO); };
     clearTimeout(e.reloj);
     e.reloj = setTimeout(sigue, 90); // pasar de largo no cambia nada
   });
   document.addEventListener('pointerout', (ev) => {
     if (ev.pointerType !== 'mouse') return;
-    const g = ev.target.closest?.('[data-g]');
-    if (!g || g.contains(ev.relatedTarget)) return;
+    const [g, zona] = busca(ev.target);
+    if (!g || zona.contains(ev.relatedTarget)) return;
     const e = de(g);
     clearTimeout(e.reloj);
     if (e.i) pon(g, 0);
@@ -72,11 +75,19 @@ export function idiomas() {
   let dedo = false;
   document.addEventListener('pointerdown', (ev) => { dedo = ev.pointerType !== 'mouse'; }, true);
   document.addEventListener('click', (ev) => {
-    const g = dedo && ev.target.closest?.('[data-g]');
+    const [g] = dedo ? busca(ev.target) : [];
     if (!g || ev.target.closest('a, button, label, summary')) return;
     const e = de(g);
     clearTimeout(e.reloj);
-    pon(g, (e.i + 1) % 3);
+    usada();
+    const luz = ev.target.closest('[data-luz]');
+    pon(g, luz ? LENGUAS.indexOf(luz.dataset.luz) : (e.i + 1) % 3);
     if (e.i) e.reloj = setTimeout(() => pon(g, 0), REGRESO);
   });
+
+  // al abrir la página, el título pasa solo por los tres idiomas, una vez. Si la persona lo toca antes, manda ella
+  if (!quieto.matches && !document.documentElement.classList.contains('en-consulta')) {
+    const e = de(lema), solo = () => { pon(lema, (e.i + 1) % 3); if (e.i) e.reloj = setTimeout(solo, PASEO); };
+    e.reloj = setTimeout(solo, 1500);
+  }
 }
