@@ -23,15 +23,14 @@
 
     <section data-subir hidden>
       <label class="archivo"><input type="file" data-archivo accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><b data-nombre>Elegir archivo</b><small>Excel (.xlsx) o CSV, una fila por estudiante</small></label>
-      <p class="nota">Debe traer documento, nombres, apellidos, grado y resultado. La fecha de nacimiento es opcional.</p>
+      <p class="nota">Se leen todas las hojas. Basta con el documento y el nombre: quien está en la lista queda admitido. El grado y la fecha de nacimiento ayudan a pedirle los papeles correctos.</p>
     </section>
 
     <p class="aviso" data-aviso role="alert" hidden></p>
 
     <section data-revisar hidden>
-      <h2>Revisa las columnas</h2>
-      <div class="columnas" data-columnas></div>
       <div data-resumen aria-live="polite"></div>
+      <details class="detalle" data-detalle><summary>Corregir las columnas</summary><div class="columnas" data-columnas></div></details>
       <button class="boton" type="button" data-publicar></button>
       <p class="nota">Al publicar se reemplaza todo el listado anterior y las familias lo ven de inmediato.</p>
     </section>

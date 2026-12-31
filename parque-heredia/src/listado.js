@@ -8,10 +8,10 @@ export const CAMPOS = [
   ['nombre2', 'Segundo nombre (si va aparte)', /^(SEGUNDONOMBRE|NOMBRE2)/],
   ['apellido1', 'Primer apellido o apellidos', /^(PRIMERAPELLIDO|APELLIDO1?$|APELLIDOS(DEL?)?(ESTUDIANTE|ALUMNO|ASPIRANTE)?$)/],
   ['apellido2', 'Segundo apellido (si va aparte)', /^(SEGUNDOAPELLIDO|APELLIDO2)/],
-  ['completo', 'Apellidos y nombres en una sola columna', /^(APELLIDOSY?NOMBRES?|NOMBRES?Y?APELLIDOS?|NOMBRECOMPLETO|ESTUDIANTE|ALUMNO|ASPIRANTE)/],
+  ['completo', 'Nombre completo en una sola columna', /^(APELLIDOSY?NOMBRES?|NOMBRES?Y?APELLIDOS?|NOMBRECOMPLETO|ESTUDIANTE|ALUMNO|ASPIRANTE)/],
   ['nacimiento', 'Fecha de nacimiento (opcional)', /NACIMIENTO|^FECHANAC/],
-  ['grado', 'Grado', /^(GRADO|CURSO|NIVEL)/],
-  ['estado', 'Resultado', /^(ESTADO|RESULTADO|ADMITIDO|ADMISION|DECISION|ASIGNACION)/],
+  ['grado', 'Grado (opcional)', /^(GRADO|CURSO|NIVEL)/],
+  ['estado', 'Resultado (opcional)', /^(ESTADO|RESULTADO|ADMITIDO|ADMISION|DECISION|ASIGNACION)/],
 ];
 const AJENO = /ACUDIENTE|PADRE|MADRE|RESPONSABLE|^TIPO|EXPEDICION|LUGAR/;
 
@@ -23,6 +23,8 @@ const enlace = new Set(['de', 'del', 'la', 'las', 'los', 'y']);
 export const bonito = (v) => texto(v).toLocaleLowerCase('es').split(' ').map((p, i) => (i && enlace.has(p) ? p : p.replace(/(^|[-'’])\p{L}/gu, (l) => l.toLocaleUpperCase('es')))).join(' ');
 
 export function nivel(v) {
+  // Excel convierte el curso "6-1" en la fecha 6 de enero
+  if (v instanceof Date) return v.getUTCDate() <= 11 ? v.getUTCDate() + 2 : null;
   const t = plano(v);
   if (/PRE.?JARDIN/.test(t)) return 0;
   const i = [/JARDIN/, /TRANSICION|\bCERO\b/, /PRIMER/, /SEGUND/, /TERCER/, /CUART/, /QUINT/, /SEXT/, /SEPTIM/, /OCTAV/, /NOVEN/, /DECIM/, /UNDECIM|\bONCE/].findIndex((r) => r.test(t));
@@ -56,54 +58,97 @@ export function fecha(v) {
   return f.getUTCMonth() === m - 1 && f.getUTCDate() === +d && +a > 1990 && +a < 2030 ? f.toISOString().slice(0, 10) : null;
 }
 
-/** encuentra la fila de títulos entre las primeras 20 y reconoce las columnas */
-export function reconoce(tabla) {
-  let mejor = { fila: 0, columnas: {}, puntos: 0 };
-  tabla.slice(0, 20).forEach((f, fila) => {
-    const columnas = {};
-    f.forEach((celda, i) => {
-      const t = titulo(celda);
-      if (!t || AJENO.test(t)) return;
-      const c = CAMPOS.find(([k, , r]) => columnas[k] === undefined && r.test(t));
-      if (c) columnas[c[0]] = i;
-    });
-    const puntos = Object.keys(columnas).length;
-    if (puntos > mejor.puntos) mejor = { fila, columnas, puntos };
+/** "TI 1.043.567.890" y 1043567890 son el mismo documento */
+export const documento = (v) => plano(v).replace(/[.,]0$/, '').replace(/[^A-Z0-9]/g, '').replace(/^(TI|RC|CC|NUIP|PPT|PEP|CE|NES|DOC|NO|N)(?=\d{5})/, '');
+
+/** ¿esta fila es de títulos? devuelve { campo: índice } */
+export function titulos(f) {
+  const c = {};
+  f.forEach((celda, i) => {
+    const t = titulo(celda);
+    if (!t || AJENO.test(t)) return;
+    const k = CAMPOS.find(([k, , r]) => c[k] === undefined && r.test(t));
+    if (k) c[k[0]] = i;
   });
-  const c = mejor.columnas;
   if (c.apellido1 !== undefined) delete c.completo;
   else if (c.completo === undefined && c.nombre1 !== undefined) { c.completo = c.nombre1; delete c.nombre1; }
-  return mejor;
+  return c;
 }
+const sirve = (c) => c.documento !== undefined && (c.completo !== undefined || c.apellido1 !== undefined);
+/** quien sí tiene títulos pero no los que conocemos: los elige la persona, por el nombre de la columna */
+const elige = (f, a) => {
+  const c = titulos(f);
+  for (const [k, t] of Object.entries(a)) {
+    const i = t ? f.findIndex((x) => titulo(x) === t) : -1;
+    if (i >= 0) c[k] = i; else if (!t) delete c[k];
+  }
+  return c;
+};
+export const llaveTitulo = titulo;
 
-/** columnas: { campo: índice }. todos: 'admitido' si el listado solo trae admitidos y no tiene columna de resultado */
-export function prepara(tabla, { fila, columnas: c, todos }) {
-  const filas = [], errores = [], avisos = [], vistas = new Set(), dueno = new Map();
-  let sinFecha = 0, repetidas = 0;
-  tabla.slice(fila + 1).forEach((f, i) => {
-    const v = (k) => (c[k] === undefined ? '' : f[c[k]]);
-    if (!f.some((x) => texto(x))) return;
-    const n = fila + i + 2, falla = (m) => errores.push([n, m]);
-    const documento = plano(v('documento')).replace(/[^A-Z0-9]/g, '');
-    const apellidos = c.completo !== undefined ? texto(texto(v('completo')).replace(/,/g, ' ')) : texto(`${v('apellido1') ?? ''} ${v('apellido2') ?? ''}`);
-    const nombre = c.completo !== undefined ? bonito(texto(v('completo')).replace(/,/g, ' ')) : bonito(`${v('nombre1') ?? ''} ${v('nombre2') ?? ''} ${apellidos}`);
-    const g = nivel(v('grado')), e = c.estado === undefined ? todos : estado(v('estado'));
-    if (documento.length < 5 || documento.length > 20) return falla(documento ? `Documento "${texto(v('documento'))}" no parece válido` : 'Falta el documento');
-    if (plano(apellidos).replace(/[^A-Z]/g, '').length < 2) return falla('Falta el apellido');
-    if (nombre.length > 160) return falla('Nombre demasiado largo');
-    if (g === null) return falla(`Grado "${texto(v('grado'))}" no reconocido`);
-    if (!e) return falla(`Resultado "${texto(v('estado'))}" no reconocido`);
-    const nacimiento = fecha(v('nacimiento'));
-    if (!nacimiento) sinFecha++;
-    const llave = [documento, g, e].join('|');
-    if (vistas.has(llave) && dueno.get(documento) === titulo(apellidos)) { repetidas++; return; }
-    if (dueno.has(documento) && dueno.get(documento) !== titulo(apellidos)) avisos.push(`Fila ${n}: el documento ${documento} ya aparece con otros apellidos.`);
-    vistas.add(llave); if (!dueno.has(documento)) dueno.set(documento, titulo(apellidos));
-    filas.push({ documento, nombre, apellidos, nacimiento, nivel: g, estado: e });
-  });
+/**
+ * Lee TODAS las hojas: [[nombre, tabla], ...]. Quien está en el listado está admitido, salvo que una columna diga claramente que no.
+ * Una fila solo se queda por fuera si le falta el documento o el nombre; lo demás se publica y se avisa.
+ * ajustes: { campo: título de columna } cuando la persona corrige una columna a mano.
+ */
+export function lee(hojas, ajustes = {}) {
+  const filas = [], errores = [], avisos = [], resumen = [], columnas = new Map(), vistas = new Set(), dueno = new Map();
+  let sinFecha = 0, repetidas = 0, sinGrado = 0, previa = null, primera = null;
+  for (const [hoja, tabla] of hojas) {
+    const r = { hoja, leidas: 0, listas: 0 };
+    let c = null, grado = nivel(hoja.replace(/^\D*hoja\s*\d+$|^sheet\s*\d+$/i, '').replace(/\b20\d\d\b/g, '')), heredado = null;
+    tabla.forEach((f, i) => {
+      const llenas = f.filter((x) => texto(x));
+      if (!llenas.length) return;
+      const t = elige(f, ajustes);
+      if (sirve(t)) { // los títulos pueden repetirse en cada grupo
+        c = t; previa = { c, ancho: f.length }; heredado = null; primera ??= { f, c };
+        for (const x of f) if (titulo(x)) columnas.set(titulo(x), texto(x));
+        return;
+      }
+      // "GRADO: PREJARDÍN" en una fila sola encabeza a los que siguen
+      if (llenas.length <= 2 && !llenas.some((x) => /\d{5}/.test(documento(x)))) {
+        const g = nivel(llenas.map(texto).join(' ').replace(/\b20\d\d\b/g, '')); if (g !== null) { grado = g; heredado = null; }
+        return;
+      }
+      // hoja sin títulos con la misma forma que la anterior
+      if (!c && previa && /^\D{0,5}\d{5,}/.test(documento(f[previa.c.documento]))) c = previa.c;
+      if (!c) return;
+      const v = (k) => (c[k] === undefined ? '' : f[c[k]] ?? '');
+      const doc = documento(v('documento'));
+      const junto = c.completo !== undefined && texto(texto(v('completo')).replace(/,/g, ' '));
+      const apellidos = junto || texto(`${v('apellido1')} ${v('apellido2')}`);
+      const nombre = bonito(junto || `${v('nombre1')} ${v('nombre2')} ${apellidos}`);
+      const letras = apellidos.replace(/[^\p{L}]/gu, '').length;
+      if (!doc && !letras) return; // totales, firmas, notas
+      r.leidas++;
+      const falla = (m) => errores.push([hoja, i + 1, m]);
+      if (doc.length < 5 || doc.length > 20) return falla(`${nombre || 'Sin nombre'}: ${doc ? `el documento "${texto(v('documento'))}" no parece válido` : 'falta el documento'}`);
+      if (letras < 2) return falla(`Documento ${doc}: falta el nombre`);
+      // celdas combinadas: el grado solo viene en la primera fila del grupo
+      const g0 = texto(v('grado')) ? nivel(v('grado')) : null;
+      if (texto(v('grado'))) heredado = g0;
+      const g = g0 ?? (texto(v('grado')) ? null : heredado) ?? grado;
+      const e = estado(v('estado')) === 'no_admitido' ? 'no_admitido' : 'admitido';
+      const nacimiento = fecha(v('nacimiento'));
+      const llave = [doc, g, e].join('|'), quien = titulo(apellidos);
+      r.listas++;
+      if (vistas.has(llave) && dueno.get(doc) === quien) { repetidas++; return; }
+      if (dueno.has(doc) && dueno.get(doc) !== quien) avisos.push(`${hoja}, fila ${i + 1}: el documento ${doc} ya aparece con otro nombre.`);
+      vistas.add(llave); if (!dueno.has(doc)) dueno.set(doc, quien);
+      if (!nacimiento) sinFecha++;
+      if (g === null) sinGrado++;
+      filas.push({ documento: doc, nombre: nombre.slice(0, 160), apellidos: apellidos.slice(0, 160), nacimiento, nivel: g, estado: e });
+    });
+    r.sinTitulos = !c; r.tenia = tabla.filter((f) => f.filter((x) => texto(x)).length > 2).length;
+    resumen.push(r);
+  }
+  const no = filas.filter((f) => f.estado === 'no_admitido').length;
+  if (no) avisos.unshift(`${no} filas dicen claramente que NO fueron admitidos en la columna de resultado.`);
   if (repetidas) avisos.push(`${repetidas} filas repetidas: cuentan una sola vez.`);
-  if (sinFecha && filas.length) avisos.push(`${sinFecha} sin fecha de nacimiento: verán "Tarjeta de identidad, si tiene 7 años o más".`);
-  return { filas, errores, avisos };
+  if (sinGrado) avisos.push(`${sinGrado} sin un grado reconocido: verán que fueron admitidos, sin decir el curso.`);
+  if (sinFecha) avisos.push(`${sinFecha} sin fecha de nacimiento: verán "Tarjeta de identidad, si tiene 7 años o más".`);
+  return { filas, errores, avisos, resumen, columnas, elegidas: primera ? Object.fromEntries(Object.entries(primera.c).map(([k, i]) => [k, titulo(primera.f[i])])) : {} };
 }
 
 export function csv(t) {

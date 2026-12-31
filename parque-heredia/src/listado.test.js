@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nivel, estado, fecha, bonito, reconoce, prepara, csv } from './listado.js';
+import { nivel, estado, fecha, bonito, documento, lee, csv } from './listado.js';
 
 test('grados escritos de muchas formas', () => {
   for (const [v, n] of [['PREJARDÍN', 0], ['Pre-jardin', 0], ['Jardín', 1], ['TRANSICIÓN 1', 2], [0, 2], [-1, 1], [1, 3], ['6°', 8], ['SEXTO 01', 8], ['601', 8], [1101, 13], ['Undécimo', 13], ['Once', 13], ['10°', 12], ['Grado 5', 7], ['Décimo', 12]]) assert.equal(nivel(v), n, String(v));
@@ -19,23 +19,34 @@ test('fechas', () => {
 });
 test('nombres', () => { assert.equal(bonito('SARA  LUCÍA DE LA HOZ NÚÑEZ'), 'Sara Lucía de la Hoz Núñez'); assert.equal(bonito("O'NEILL"), "O'Neill"); });
 
-test('listado con títulos en la tercera fila y columnas del acudiente', () => {
-  const t = [['IE PARQUE HEREDIA'], [], ['No', 'Tipo documento', 'Número de documento', 'APELLIDO1', 'APELLIDO2', 'NOMBRE1', 'NOMBRE2', 'Fecha de nacimiento', 'Grado', 'Estado', 'Documento acudiente'],
-    [1, 'TI', 1043567890, 'PEÑA', 'DÍAZ', 'ANA', 'LUZ', '5/3/2018', 3, 'ADMITIDO', 99], [2, 'TI', 1043567890, 'PEÑA', 'DÍAZ', 'ANA', 'LUZ', '5/3/2018', 3, 'ADMITIDO', 99],
-    [3, 'RC', '1.043.111.222', 'Ruiz', null, 'Leo', null, null, 'Transición', 'No admitido', 98], [4, 'RC', '', 'X', '', 'Y', '', '', 1, 'Admitido', 1], [5, 'RC', '12345678', 'Paz', '', 'Y', '', '', 1, 'Inscrito', 1], []];
-  const r = reconoce(t);
-  assert.equal(r.fila, 2);
-  assert.deepEqual(r.columnas, { documento: 2, apellido1: 3, apellido2: 4, nombre1: 5, nombre2: 6, nacimiento: 7, grado: 8, estado: 9 });
-  const p = prepara(t, r);
-  assert.deepEqual(p.filas, [
+test('documentos', () => { for (const v of [1043567890, '1.043.567.890', 'TI 1043567890', '1043567890.0', 'T.I. 1.043.567.890']) assert.equal(documento(v), '1043567890', String(v)); assert.equal(documento('AB12345'), 'AB12345'); });
+
+const T = ['No', 'Tipo documento', 'Número de documento', 'APELLIDO1', 'APELLIDO2', 'NOMBRE1', 'NOMBRE2', 'Fecha de nacimiento', 'Grado', 'Estado', 'Documento acudiente'];
+test('títulos en la tercera fila, columnas del acudiente y filas incompletas', () => {
+  const r = lee([['Hoja1', [['IE PARQUE HEREDIA'], [], T, [1, 'TI', 1043567890, 'PEÑA', 'DÍAZ', 'ANA', 'LUZ', '5/3/2018', 3, 'INSCRITO', 99], [2, 'TI', 1043567890, 'PEÑA', 'DÍAZ', 'ANA', 'LUZ', '5/3/2018', 3, '', 99],
+    [3, 'RC', '1.043.111.222', 'Ruiz', null, 'Leo', null, null, 'Kinder', null, 98], [4, 'RC', '', 'X', 'Y', 'Z', '', '', 1, '', 1], ['Total', 4], []]]]);
+  assert.deepEqual(r.filas, [
     { documento: '1043567890', nombre: 'Ana Luz Peña Díaz', apellidos: 'PEÑA DÍAZ', nacimiento: '2018-03-05', nivel: 5, estado: 'admitido' },
-    { documento: '1043111222', nombre: 'Leo Ruiz', apellidos: 'Ruiz', nacimiento: null, nivel: 2, estado: 'no_admitido' }]);
-  assert.deepEqual(p.errores.map(([n]) => n), [7, 8]);
+    { documento: '1043111222', nombre: 'Leo Ruiz', apellidos: 'Ruiz', nacimiento: null, nivel: null, estado: 'admitido' }]);
+  assert.equal(r.errores.length, 1);
+  assert.deepEqual([r.resumen[0].leidas, r.resumen[0].listas], [4, 3]);
 });
-test('nombre en una sola columna y sin columna de resultado', () => {
-  const t = csv('Documento;Apellidos y nombres;Grado\r\n1043567890;"MARRUGO DÍAZ, ANA";6°\r\n');
-  const r = reconoce(t);
-  assert.equal(prepara(t, r).filas.length, 0); // sin resultado no se asume nada
-  const [f] = prepara(t, { ...r, todos: 'admitido' }).filas;
-  assert.equal(f.apellidos, 'MARRUGO DÍAZ ANA'); assert.equal(f.nivel, 8); assert.equal(f.estado, 'admitido');
+test('una hoja por grado, con el grado en el nombre de la hoja y hojas sin títulos', () => {
+  const t = ['Documento', 'Nombre completo'];
+  const r = lee([['PREJARDÍN', [t, [11111111, 'ANA PAZ']]], ['Jardín 2027', [t, [22222222, 'LEO PAZ']]], ['6°', [[33333333, 'EVA PAZ']]], ['Hoja4', [t, [44444444, 'IAN PAZ']]], ['Notas', [['algo']]]]);
+  assert.deepEqual(r.filas.map((f) => f.nivel), [0, 1, 8, null]);
+  assert.ok(r.filas.every((f) => f.estado === 'admitido'));
+});
+test('grupos en una misma hoja: títulos repetidos, grado en una fila sola y celdas combinadas', () => {
+  const t = ['Identificación', 'Estudiante'];
+  const r = lee([['Hoja1', [['GRADO: TRANSICIÓN'], t, [11111111, 'ANA PAZ'], [], ['PRIMERO 01'], t, [22222222, 'LEO PAZ'], [33333333, 'EVA PAZ']]]]);
+  assert.deepEqual(r.filas.map((f) => f.nivel), [2, 3, 3]);
+  const q = lee([['Hoja1', [['Documento', 'Alumno', 'Grado'], [11111111, 'ANA PAZ', '6°'], [22222222, 'LEO PAZ', null], [33333333, 'EVA PAZ', 'Décimo']]]]);
+  assert.deepEqual(q.filas.map((f) => f.nivel), [8, 8, 12]);
+});
+test('columna corregida a mano y no admitidos explícitos', () => {
+  const t = csv('Cod;Quien;Resultado\r\n1043567890;"MARRUGO DÍAZ, ANA";NO ADMITIDO\r\n');
+  assert.equal(lee([['x', t]]).filas.length, 0);
+  const [f] = lee([['x', t]], { documento: 'COD', completo: 'QUIEN' }).filas;
+  assert.equal(f.apellidos, 'MARRUGO DÍAZ ANA'); assert.equal(f.estado, 'no_admitido');
 });

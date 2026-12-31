@@ -1,4 +1,4 @@
-// Las dos funciones públicas de la base de datos (supabase/admisiones.sql). Esta llave es la pública: por sí sola no deja leer el listado.
+// Las dos funciones públicas de la base de datos (carpeta supabase). Esta llave es la pública: por sí sola no deja leer el listado.
 const URL_BASE = 'https://frizzvzulolktkilrstu.supabase.co/rest/v1/rpc/';
 const LLAVE = 'sb_publishable_pTXcIugP62pO8B9VAzfF3Q_TS7Xw02F';
 

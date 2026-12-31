@@ -11,7 +11,7 @@ Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-a
 
 ## Cómo funciona
 - **Validación:** número de documento + primer apellido del estudiante (sin importar tildes ni mayúsculas). El documento es único, así que hermanos, gemelos u homónimos no se cruzan. Si falla cualquiera de los dos datos, la respuesta es la misma.
-- **Un resultado por estudiante** (`consulta_admision`, en `supabase/admisiones.sql`): si está inscrito en varios cursos, vale el admitido; si quedó en más de uno, sale "en revisión".
+- **Un resultado por estudiante** (`consulta_admision`, en `supabase/`): quien está en el listado está admitido, salvo que una columna diga claramente que no. Si aparece en varios cursos, sale admitido y el colegio confirma cuál.
 - **La portada:** `src/portada.js`. Muestra el primer cuadro del video como imagen; el botón reproduce el video (`src/media`, ya acelerado 1,6×) y termina en la consulta.
 - **El botón de deslizar:** `src/components/ui/slide-confirm-button.tsx`, sin modificar. Lo ejecuta Preact (alias en `vite.config.js`); se monta en `src/boton.jsx` y sus colores están en `src/estilo.css`.
 - **La lista de documentos** se arma por curso y edad en `src/papeles.js`.

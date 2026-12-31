@@ -14,8 +14,6 @@
 .columnas { margin-top: 10px; }
 .columnas label { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #e4e9e2; font-size: 16px; }
 .columnas select { width: 100%; min-width: 0; height: 46px; padding: 0 10px; border: 1.5px solid #cdd6cb; border-radius: 12px; background: #fff; color: var(--tinta); font: 500 16px 'Lexend Variable', system-ui, sans-serif; }
-.cuentas { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 24px; font-size: 17px; }
-.cuentas b { font-weight: 700; }
 .muestra { margin-top: 14px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px #e1e7de; }
 .muestra li { padding: 12px 18px; border-top: 1px solid #edf1ec; font-size: 16px; }
 .muestra li:first-child { border: 0; }
@@ -25,3 +23,13 @@
 .listo { margin-top: 28px; padding: 26px 22px; border-radius: 22px; background: #0a4a2a; color: #fff; }
 .listo h2 { margin: 0 0 6px; }
 .listo a { color: #ffd60a; }
+.total { margin-top: 30px; font-size: 20px; }
+.total b { display: block; font-size: 60px; font-weight: 600; line-height: 1; letter-spacing: -.03em; color: var(--verde); }
+.carga h3 { margin-top: 26px; font-size: 17px; font-weight: 600; }
+.tabla li { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid #e4e9e2; font-size: 16px; }
+.tabla li span { overflow-wrap: anywhere; }
+.tabla li b { font-weight: 600; white-space: nowrap; }
+.problemas summary, .detalle summary { cursor: pointer; }
+.problemas ul { max-height: 280px; overflow: auto; }
+.detalle { margin-top: 24px; }
+.detalle summary { min-height: 44px; color: var(--verde); font-size: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }

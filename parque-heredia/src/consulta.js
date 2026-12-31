@@ -10,7 +10,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 // [lo que dice el globo del botón, la explicación debajo]
 const AVISOS = {
   incompleto: ['Falta un dato', ''],
-  no_encontrado: ['No lo encontramos', 'Revisa que el documento y el primer apellido sean los del estudiante, no los del acudiente.'],
+  no_encontrado: ['No aparece en la lista', 'No encontramos estos datos entre los admitidos. Revisa que el documento y el apellido sean los del estudiante, no los del acudiente.'],
   espera: ['Espera un poco', 'Hubo muchos intentos con datos que no coinciden. Espera 15 minutos e inténtalo de nuevo.'],
   datos: ['Revisa los datos', 'Revisa el número de documento y el primer apellido.'],
   sin_listado: ['Aún no hay resultados', 'El colegio todavía no ha publicado el listado de admitidos. Vuelve a intentarlo más tarde.'],
@@ -134,7 +134,7 @@ function admitido(j) {
   return `
   <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
   <h2>¡Bienvenido a la <span class="adhesivo">IE Parque Heredia</span>!</h2>
-  <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a) en <b>${esc(j.grado)}</b>.</p>
+  <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a)${j.grado ? ` en <b>${esc(j.grado)}</b>` : ''}.${j.varios ? ' Aparece en más de un curso: el colegio confirma cuál el día de la cita.' : ''}</p>
   <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
     <p class="cita__hoja" aria-hidden="true"><span>${CITA.mes}</span><b>${CITA.dia}</b></p>
@@ -150,7 +150,7 @@ function admitido(j) {
 }
 
 const noAdmitido = (j) => `
-  <h2 class="sereno">Lamentamos informarles que ${esc(j.nombre)} no fue admitido(a) en ${esc(j.grado)} para 2027.</h2>
+  <h2 class="sereno">Lamentamos informarles que ${esc(j.nombre)} no fue admitido(a)${j.grado ? ` en ${esc(j.grado)}` : ''} para 2027.</h2>
   <p class="texto">Le auguramos muchos éxitos en su carrera escolar.</p>
   <p class="texto">Si todavía necesita un cupo en un colegio oficial, la Secretaría de Educación puede orientarlos en <a href="https://www.cartagena.gov.co/" rel="noopener">cartagena.gov.co</a>.</p>`;
 
