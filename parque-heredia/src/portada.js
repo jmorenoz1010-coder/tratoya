@@ -120,6 +120,12 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
     muestra();
   }
 
+  /** del formulario al inicio, en el bloque que se pida */
+  function vuelve(bloque) {
+    history.pushState(null, '', location.pathname);
+    muestra(bloque);
+  }
+
   /** la dirección manda: con #consulta, el formulario; sin él, la portada (así funciona el botón "atrás") */
   function muestra(bloque = 2) {
     const en = location.hash === '#consulta';
@@ -139,17 +145,19 @@ export function portada({ alLlegar, alSalir, adelanta, bloques }) {
   }
 
   const boton = montaBoton(sec.querySelector('[data-consultar]'), {
-    label: 'Desliza y consulta', confirmedLabel: '¡Adelante!', hint: 'Arrastra hasta el final o presiona Enter para consultar el resultado.', onConfirm: sale, toques: 2,
+    label: 'Deslice y consulte', confirmedLabel: '¡Adelante!', hint: 'Arrastre hasta el final o presione Enter para consultar el resultado.', onConfirm: sale, toques: 2,
   });
   saltar.addEventListener('click', llega);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && viaje) llega(); });
   document.querySelector('[data-inicio]').addEventListener('click', (e) => {
     e.preventDefault();
-    history.pushState(null, '', location.pathname);
-    muestra(0);
+    if (viaje) return;
+    if (location.hash !== '#consulta') { bloques.ir(0); return; }
+    vuelve(0);
   });
   addEventListener('popstate', () => {
     termina();
     muestra();
   });
+  return { vuelve };
 }

@@ -5,7 +5,7 @@ export function papeles(nivel, siete) {
   const l = [['Registro civil', 'Copia legible']];
   if (siete !== false) l.push(['Tarjeta de identidad', siete ? 'Copia por ambos lados' : 'Si tiene 7 años o más']);
   l.push(['Cédula del papá, la mamá o el acudiente', 'Copia']);
-  l.push(['Certificado de EPS o ADRES', 'Si es por Sisbén, lleva también la hoja del Sisbén']);
+  l.push(['Certificado de EPS o ADRES', 'Si es por Sisbén, lleve también la hoja del Sisbén']);
   if (nivel === null) l.push(['Boletín final o certificados de estudio', 'De los últimos grados que cursó'], ['Carné de vacunas', 'Si entra a preescolar']);
   else if (nivel <= 2) {
     l.push(['Carné de vacunas', 'Al día, copia'], ['Certificado de crecimiento y desarrollo', '']);

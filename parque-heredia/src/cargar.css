@@ -1,7 +1,7 @@
 .carga { background: var(--papel); }
 .carga { display: flex; flex-direction: column; min-height: 100svh; }
 .carga .pie { margin-top: auto; }
-.carga main { width: 100%; max-width: 640px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 22px 48px; }
+.carga main { width: 100%; max-width: 640px; margin: 0 auto; padding: 14px 22px 48px; }
 .carga h1 { font-size: 34px; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
 .carga h2 { margin-top: 36px; font-size: 22px; font-weight: 600; }
 .carga .boton { margin-top: 24px; border-radius: 999px; }

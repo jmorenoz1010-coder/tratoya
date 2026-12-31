@@ -28,3 +28,8 @@ Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-a
 ## Pendiente
 1. Hora y lugar de la cita (`src/config.js`).
 2. Publicar la política de tratamiento de datos.
+
+## Encabezado e idiomas
+- El encabezado (`.cab`) usa el logo original de la Secretaría: el escudo y su letra (`sed-letra.webp`, como máscara para que se vea blanca u oscura).
+- `src/idiomas.js`: los textos con `data-en` y `data-fr` pasan a inglés y francés con el mouse encima, o al tocarlos en el celular, y vuelven solos al español. Fechas, documentos y avisos quedan siempre en español.
+- El botón Atrás va del resultado al formulario, del formulario a la entrada y de ahí bloque por bloque.

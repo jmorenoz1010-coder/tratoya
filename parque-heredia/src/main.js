@@ -1,6 +1,7 @@
 import { portada } from './portada.js';
 import { consulta } from './consulta.js';
 import { bloques } from './bloques.js';
+import { idiomas } from './idiomas.js';
 
 const ficha = consulta();
 const cuadro = document.querySelector('[data-cuadro]');
@@ -10,7 +11,16 @@ function adelanta() {
   for (const i of document.querySelectorAll('.util')) i.loading = 'eager';
   document.fonts?.load('900 40px "Anybody Variable"').catch(() => {});
 }
-portada({ alLlegar: ficha.entra, alSalir: ficha.limpia, adelanta, bloques: bloques() });
+const inicio = bloques();
+const { vuelve } = portada({ alLlegar: ficha.entra, alSalir: ficha.limpia, adelanta, bloques: inicio });
+idiomas();
+
+// el botón Atrás: del resultado al formulario, del formulario a la entrada y de ahí, bloque por bloque, al principio
+document.querySelector('[data-atras]').addEventListener('click', () => {
+  if (location.hash !== '#consulta') inicio.ir(inicio.activo() - 1);
+  else if (ficha.enResultado()) ficha.otra();
+  else vuelve(2);
+});
 
 // con mouse, los útiles se mueven apenas, cada uno según su profundidad
 if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {

@@ -44,7 +44,7 @@ export function bloques() {
   function pinta() {
     if (plano.matches) for (const c of caras) { c.removeAttribute('style'); c.classList.remove('en-vuelo'); }
     else caras.forEach((c, i) => pon(c, i - avance));
-  pista.classList.toggle('en-cambio', !plano.matches && Math.abs(avance - Math.round(avance)) > 0.03);
+    pista.classList.toggle('en-cambio', !plano.matches && Math.abs(avance - Math.round(avance)) > 0.03);
     marca(Math.round(avance));
   }
 

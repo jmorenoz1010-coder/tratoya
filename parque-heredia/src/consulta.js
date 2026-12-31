@@ -11,12 +11,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 // [lo que dice el globo del botón, la explicación debajo]
 const AVISOS = {
   incompleto: ['Falta un dato', ''],
-  no_encontrado: ['No aparece en la lista', 'No encontramos estos datos entre los admitidos. Revisa que el documento y el apellido sean los del estudiante, no los del acudiente.'],
-  espera: ['Espera un poco', 'Hubo muchos intentos con datos que no coinciden. Espera 15 minutos e inténtalo de nuevo.'],
-  datos: ['Revisa los datos', 'Revisa el número de documento y el primer apellido.'],
-  sin_listado: ['Aún no hay resultados', 'El colegio todavía no ha publicado el listado de admitidos. Vuelve a intentarlo más tarde.'],
-  servidor: ['Inténtalo de nuevo', 'La consulta no está disponible en este momento. Inténtalo en unos minutos.'],
-  red: ['Sin conexión', 'No pudimos hacer la consulta. Revisa tu internet e inténtalo de nuevo.'],
+  no_encontrado: ['No aparece en la lista', 'No encontramos estos datos entre los admitidos. Revise que el documento y el apellido sean los del estudiante, no los del acudiente.'],
+  espera: ['Espere un momento', 'Hubo muchos intentos con datos que no coinciden. Espere 15 minutos e inténtelo de nuevo.'],
+  datos: ['Revise los datos', 'Revise el número de documento y el primer apellido.'],
+  sin_listado: ['Aún no hay resultados', 'El colegio todavía no ha publicado el listado de admitidos. Vuelva a intentarlo más tarde.'],
+  servidor: ['Inténtelo de nuevo', 'La consulta no está disponible en este momento. Inténtelo en unos minutos.'],
+  red: ['Sin conexión', 'No pudimos hacer la consulta. Revise su conexión e inténtelo de nuevo.'],
 };
 
 // las tres lenguas del colegio, en el tablero
@@ -37,7 +37,7 @@ export function consulta() {
     el.setAttribute('aria-invalid', String(!!msg));
   };
   const revisa = new Map([
-    [documento, () => (documento.value.replace(/[^0-9a-z]/gi, '').length >= 5 ? '' : documento.value ? 'Escríbelo completo' : 'Falta este dato')],
+    [documento, () => (documento.value.replace(/[^0-9a-z]/gi, '').length >= 5 ? '' : documento.value ? 'Escríbalo completo' : 'Falta este dato')],
     [apellido, () => (/\p{L}{2}/u.test(apellido.value) ? '' : 'Falta este dato')],
   ]);
   for (const [el, f] of revisa) {
@@ -65,7 +65,7 @@ export function consulta() {
   }
 
   const deslizador = boton(form.querySelector('[data-enviar]'), {
-    label: 'Desliza para ver', confirmedLabel: '¡Listo!', loadingLabel: 'Consultando…', hint: 'Arrastra hasta el final o presiona Enter para ver el resultado.', onConfirm: pide, toques: 1,
+    label: 'Deslice para ver', confirmedLabel: '¡Listo!', loadingLabel: 'Consultando…', hint: 'Arrastre hasta el final o presione Enter para ver el resultado.', onConfirm: pide, toques: 1,
   });
   form.addEventListener('submit', (e) => { e.preventDefault(); document.activeElement?.blur(); deslizador.confirma(); });
 
@@ -108,13 +108,16 @@ export function consulta() {
     vista.hidden = true; hoja.hidden = false;
     scrollTo(0, 0);
     hoja.focus({ preventScroll: true });
-    hoja.querySelector('[data-otra]').addEventListener('click', () => {
-      limpia();
-      escribe(TABLERO.inicio);
-      scrollTo(0, 0);
-      documento.focus({ preventScroll: true });
-    });
+    hoja.querySelector('[data-otra]').addEventListener('click', otra);
     if (j.estado === 'admitido') { lista(j); papelillos(); }
+  }
+
+  /** del resultado al formulario, vacío */
+  function otra() {
+    limpia();
+    escribe(TABLERO.inicio);
+    scrollTo(0, 0);
+    documento.focus({ preventScroll: true });
   }
 
   function lista(j) {
@@ -131,7 +134,8 @@ export function consulta() {
   }
 
   return {
-    limpia,
+    limpia, otra,
+    enResultado: () => !hoja.hidden,
     /** al llegar del video: con teclado físico, listo para escribir; en el celular, sin abrir el teclado de golpe */
     entra() {
       if (!sec.dataset.estado) escribe(TABLERO.inicio);
@@ -146,12 +150,12 @@ export function consulta() {
 function admitido(j) {
   const l = papeles(j.nivel, j.siete);
   const c = cita(j.nivel), fecha = c && `${c.semana} ${c.dia} de ${c.mes}`;
-  const wa = `Documentos para la matrícula en ${COLEGIO}.\n${c ? `Atención para ${j.grado}: ${fecha} de ${c.ano}. ${HORA}, por orden de llegada. Solo se atiende ese día.` : `${RANGO}. ${HORA}, por orden de llegada (día por confirmar)`}${LUGAR ? `\nLugar: ${LUGAR}` : ''}\n\nQué llevar:\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
+  const wa = `Documentos para la matrícula en ${COLEGIO}.\n${c ? `Atención para ${j.grado}: ${fecha} de ${c.ano}. ${HORA}, por orden de llegada. Solo se atiende ese día.` : `${RANGO}. ${HORA}, por orden de llegada (día por confirmar)`}${LUGAR ? `\nLugar: ${LUGAR}` : ''}\n\nDocumentos requeridos:\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
   return `
-  <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
-  <h2>¡Bienvenido a la <span class="adhesivo">IE Parque Heredia</span>!</h2>
+  <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg><span data-g data-en="Admitted" data-fr="Admis(e)">Admitido(a)</span></p>
+  <h2><span data-g data-en="Welcome to" data-fr="Bienvenue à">¡Bienvenido a la</span> <span class="adhesivo">IE Parque Heredia</span>!</h2>
   <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a)${j.grado ? ` en <b>${esc(j.grado)}</b>` : ''}.${j.varios ? ' Aparece en más de un curso: el colegio confirma cuál el día de la cita.' : ''}</p>
-  <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
+  <p class="texto" data-g data-en="Cartagena’s first trilingual public school: students learn in Spanish, English and French." data-fr="La première école publique trilingue de Carthagène : espagnol, anglais et français.">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
     ${c ? `<p class="cita__hoja" aria-hidden="true"><span>${c.mes}</span><b>${c.dia}</b></p>
     <div><p>Atención para ${esc(j.grado)}</p><strong>${fecha}</strong><p>${HORA}, por orden de llegada${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`
@@ -160,11 +164,11 @@ function admitido(j) {
   </div>
   ${c ? `<p class="solo"><b>Solo ese día.</b> A ${esc(j.grado)} se le atiende únicamente el ${fecha}.</p>` : ''}
   <div class="carpeta">
-  <div class="lista__topo"><h3>Qué llevar</h3><p data-cuenta aria-live="polite"></p></div>
+  <div class="lista__topo"><h3 data-g data-en="What to bring" data-fr="À apporter">Documentos requeridos</h3><p data-cuenta aria-live="polite"></p></div>
   <div class="barra" aria-hidden="true"><i data-barra></i></div>
   <ul class="lista">${l.map(([a, b]) => `<li><label><input type="checkbox"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></label></li>`).join('')}</ul>
   </div>
-  <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviarme esta lista a WhatsApp</a>
+  <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviar esta lista a WhatsApp</a>
   <div class="acciones">${c ? '<button class="enlace" type="button" data-calendario>Guardar la fecha</button>' : ''}<button class="enlace" type="button" data-imprime>Imprimir</button></div>`;
 }
 

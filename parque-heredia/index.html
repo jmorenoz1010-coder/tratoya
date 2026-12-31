@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Admisiones 2027 · IE Parque Heredia, Cartagena</title>
-  <meta name="description" content="Consulta si el estudiante fue admitido en la Institución Educativa Parque Heredia, el primer colegio público trilingüe de Cartagena, y mira qué documentos llevar.">
+  <title>Consulta de estudiantes admitidos 2027 · I.E. Parque Heredia</title>
+  <meta name="description" content="Plataforma de consulta de estudiantes admitidos de la Institución Educativa Parque Heredia, el primer colegio público trilingüe de Cartagena.">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -13,11 +13,18 @@
   <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
+  <!-- el encabezado de todas las páginas: el logo de la Secretaría con su letra original y, al lado, el colegio -->
+  <div class="cab">
+    <a class="cab__marcas" href="/" data-inicio aria-label="Secretaría de Educación, I.E. Parque Heredia. Ir al inicio">
+      <img src="/src/media/escudo.webp" width="44" height="44" alt=""><i class="cab__sed"></i>
+      <span class="cab__ie">I.E. <b>Parque Heredia</b></span>
+    </a>
+    <button class="atras" type="button" data-atras aria-label="Atrás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span>Atrás</span></button>
+  </div>
   <!-- el inicio: qué es la página, cómo funciona y la entrada del colegio. El cambio de bloque en 3D está en bloques.js -->
   <div class="pista" data-pista>
   <div class="escenario">
   <header class="bloque presenta" data-bloque>
-    <p class="presenta__marca"><svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#d8202b" d="M2 14 14 4l10 28-6 6ZM17 3l21-2-8 33Z"/><path fill="#ffd60a" d="m28 13 35 3-3 13-36-2Z"/><path fill="#0b8a43" d="m36 31 26 1-3 10-26-2Z"/></svg> Parque Heredia</p>
     <img class="cosa cosa--crayon" src="/src/media/giz.webp" alt="" draggable="false">
     <img class="cosa cosa--lupa" src="/src/media/lupa.webp" alt="" draggable="false">
     <img class="cosa cosa--libros" src="/src/media/livros.webp" alt="" draggable="false">
@@ -25,24 +32,25 @@
     <svg class="garabato garabato--uno" viewBox="0 0 180 140" aria-hidden="true"><path pathLength="1" d="M8 118C30 136 64 128 70 104 76 82 50 76 44 94 38 114 70 124 100 112c24-10 42-16 64-22"/></svg>
     <svg class="garabato garabato--dos" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 4c1 10 6 15 16 16-10 1-15 6-16 16-1-10-6-15-16-16C14 19 19 14 20 4Z"/></svg>
     <div class="presenta__centro">
-      <h1 class="lema"><span>¿Quedó</span> <span class="lema__sol">admitido?</span> <span class="lema__hueco">Consúltalo</span> <span class="lema__parche">aquí</span></h1>
-      <p class="presenta__texto">Esta es la página de admisiones 2027 de la IE Parque Heredia. Con dos datos del estudiante sabes si tiene cupo, qué día le toca ir y qué debe llevar.</p>
+      <p class="lenguas" aria-hidden="true"><b data-luz="es" class="es-esta">ES</b><b data-luz="en">EN</b><b data-luz="fr">FR</b><span class="con-mouse">Pase el cursor sobre los textos</span><span class="con-dedo">Toque los textos</span></p>
+      <h1 class="lema" data-g><span data-en="Lookup" data-fr="Plateforme">Plataforma</span> <span class="lema__sol" data-en="platform" data-fr="de résultats">de consulta</span> <span class="lema__hueco" data-en="for admitted" data-fr="des élèves">de estudiantes</span> <span class="lema__parche" data-en="students" data-fr="admis">admitidos</span></h1>
+      <p class="presenta__texto" data-g data-en="Admissions 2027. Check whether the student was admitted, the assigned grade, the date of the appointment and the required documents." data-fr="Admissions 2027. Vérifiez si l’élève a été admis, la classe attribuée, la date du rendez-vous et les documents à présenter.">Admisiones 2027. Consulte si el estudiante fue admitido, el grado asignado, la fecha de atención y los documentos que debe presentar.</p>
       <div class="presenta__botones">
-        <a class="pildora" href="#consulta" data-ir="2">Consultar ahora</a>
-        <a class="flecha" href="#como" data-ir="1">Cómo funciona <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+        <a class="pildora" href="#consulta" data-ir="2" data-g data-en="Check admission" data-fr="Consulter">Consultar admisión</a>
+        <a class="flecha" href="#como" data-ir="1" data-g><span data-en="How it works" data-fr="Mode d’emploi">Cómo funciona</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
       </div>
     </div>
   </header>
 
   <section class="bloque como" id="como" data-bloque>
     <div class="como__dentro">
-      <h2>Así de <span class="adhesivo">fácil</span></h2>
+      <h2 data-g><span data-en="How to" data-fr="Comment">Cómo</span> <span class="adhesivo" data-en="check" data-fr="consulter">consultar</span></h2>
       <ol class="cuaderno">
-        <li><img src="/src/media/lupa.webp" alt="" draggable="false"><div><b>1</b><h3>Escribe dos datos</h3><p>El documento y el primer apellido del estudiante.</p></div></li>
-        <li><img src="/src/media/mochila.webp" alt="" draggable="false"><div><b>2</b><h3>Mira si tiene cupo</h3><p>El resultado sale al instante, con su grado.</p></div></li>
-        <li><img src="/src/media/livros.webp" alt="" draggable="false"><div><b>3</b><h3>Ve el día que le toca</h3><p>La fecha exacta y los papeles que debes llevar.</p></div></li>
+        <li data-g><img src="/src/media/lupa.webp" alt="" draggable="false"><div><b>1</b><h3 data-en="Enter the details" data-fr="Saisissez les données">Ingrese los datos</h3><p data-en="The student’s ID number and first surname." data-fr="Le numéro du document et le nom de l’élève.">Documento y primer apellido del estudiante.</p></div></li>
+        <li data-g><img src="/src/media/mochila.webp" alt="" draggable="false"><div><b>2</b><h3 data-en="See the result" data-fr="Voyez le résultat">Conozca el resultado</h3><p data-en="Admission status and assigned grade." data-fr="L’admission et la classe attribuée.">Estado de la admisión y grado asignado.</p></div></li>
+        <li data-g><img src="/src/media/livros.webp" alt="" draggable="false"><div><b>3</b><h3 data-en="Come on your date" data-fr="Venez à la date fixée">Asista en su fecha</h3><p data-en="Exact day for that grade and required documents." data-fr="Jour exact de la classe et documents à présenter.">Día exacto según el grado y documentos requeridos.</p></div></li>
       </ol>
-      <a class="pildora pildora--verde" href="#consulta" data-ir="2">Ir a la consulta</a>
+      <a class="pildora pildora--verde" href="#consulta" data-ir="2" data-g data-en="Go to the lookup" data-fr="Aller à la consultation">Ir a la consulta</a>
     </div>
   </section>
 
@@ -59,7 +67,7 @@
       <video data-video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
     </div>
     <div class="portada__centro">
-      <div class="portada__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Desliza y consulta</a></div>
+      <div class="portada__boton desliza" data-consultar><a class="desliza__antes" href="#consulta">Deslice y consulte</a></div>
       <p class="portada__pie">Admisiones 2027</p>
     </div>
     <div class="blanco"></div>
@@ -71,22 +79,17 @@
 
   <main class="consulta" data-consulta>
     <div class="columna">
-    <a class="marca" href="#" data-inicio aria-label="Parque Heredia, volver al inicio">
-      <svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#d8202b" d="M2 14 14 4l10 28-6 6ZM17 3l21-2-8 33Z"/><path fill="#ffd60a" d="m28 13 35 3-3 13-36-2Z"/><path fill="#0b8a43" d="m36 31 26 1-3 10-26-2Z"/></svg>
-      Parque Heredia
-    </a>
-
     <section class="hoja" data-vista>
       <img class="util util--crayon" src="/src/media/giz.webp" alt="" aria-hidden="true" loading="lazy" draggable="false">
-      <h2 class="entra" style="--n:1" tabindex="-1" data-titulo>Consulta el <span class="adhesivo">resultado</span></h2>
-      <p class="intro entra" style="--n:2">Escribe los dos datos del estudiante.</p>
+      <h2 class="entra" style="--n:1" tabindex="-1" data-titulo data-g><span data-en="Check your" data-fr="Voir le">Consulte el</span> <span class="adhesivo" data-en="result" data-fr="résultat">resultado</span></h2>
+      <p class="intro entra" style="--n:2" data-g data-en="Enter both of the student’s details." data-fr="Saisissez les deux données de l’élève.">Ingrese los dos datos del estudiante.</p>
       <form data-ficha novalidate>
         <label class="campo entra" style="--n:3" data-campo>
-          <span>Número de documento <em id="err-doc" aria-live="polite"></em></span>
+          <span><span data-g data-en="ID number" data-fr="Numéro du document">Número de documento</span> <em id="err-doc" aria-live="polite"></em></span>
           <input name="documento" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Sin puntos ni espacios" aria-describedby="err-doc" required>
         </label>
         <label class="campo entra" style="--n:4" data-campo>
-          <span>Primer apellido <em id="err-ape" aria-live="polite"></em></span>
+          <span><span data-g data-en="First surname" data-fr="Nom de famille">Primer apellido</span> <em id="err-ape" aria-live="polite"></em></span>
           <input name="apellido" type="text" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60" placeholder="Como está en el documento" aria-describedby="err-ape" required>
         </label>
         <div class="desliza entra" style="--n:5" data-enviar></div>
@@ -95,14 +98,14 @@
       </form>
 
       <details class="ayuda entra" style="--n:6">
-        <summary>¿Necesitas ayuda?</summary>
+        <summary>¿Necesita ayuda?</summary>
         <dl>
-          <dt>¿Qué datos escribo?</dt>
+          <dt>¿Qué datos debo ingresar?</dt>
           <dd>Los del estudiante, no los del acudiente: el número del registro civil o la tarjeta de identidad y su primer apellido.</dd>
-          <dt>¿Tienes varios hijos?</dt>
-          <dd>Consulta uno a la vez. Cada uno tiene su propio resultado, aunque sean gemelos.</dd>
-          <dt>¿Lo inscribiste en dos cursos?</dt>
-          <dd>Verás el curso en el que fue admitido.</dd>
+          <dt>¿Tiene varios hijos?</dt>
+          <dd>Consulte uno a la vez. Cada uno tiene su propio resultado, aunque sean gemelos.</dd>
+          <dt>¿Lo inscribió en dos cursos?</dt>
+          <dd>Verá el curso en el que fue admitido.</dd>
         </dl>
         <p>Usamos estos datos solo para mostrarte el resultado (Ley 1581 de 2012).</p>
       </details>
@@ -126,9 +129,8 @@
       </div>
     </aside>
   </main>
-  <!-- los dos logos, en las esquinas de abajo y sin fondo, en todas las páginas -->
+  <!-- el crédito, en la esquina de abajo y sin fondo, en todas las páginas -->
   <footer class="pie">
-    <p class="sed"><img src="/src/media/escudo.webp" width="26" height="26" alt="Escudo de Cartagena de Indias">Secretaría de Educación</p>
     <a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><span>Desarrollado por </span><img src="/src/media/nexen.webp" width="17" height="17" alt="">Grupo NEXEN<span class="sr"> (se abre en otra pestaña)</span></a>
   </footer>
   <script type="module" src="/src/main.js"></script>

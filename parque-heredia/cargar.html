@@ -10,6 +10,13 @@
   <link rel="stylesheet" href="/src/cargar.css">
 </head>
 <body class="carga">
+  <!-- el encabezado de todas las páginas: el logo de la Secretaría con su letra original y, al lado, el colegio -->
+  <div class="cab">
+    <a class="cab__marcas" href="/" aria-label="Secretaría de Educación, I.E. Parque Heredia. Ir al inicio">
+      <img src="/src/media/escudo.webp" width="44" height="44" alt=""><i class="cab__sed"></i>
+      <span class="cab__ie">I.E. <b>Parque Heredia</b></span>
+    </a>
+  </div>
   <main>
     <h1>Cargar el listado</h1>
     <p class="intro">Solo para el colegio. Sube el Excel de admisiones, revisa que se lea bien y publícalo.</p>
@@ -37,9 +44,8 @@
 
     <section class="listo" data-listo hidden tabindex="-1"></section>
   </main>
-  <!-- los dos logos, en las esquinas de abajo y sin fondo, en todas las páginas -->
+  <!-- el crédito, en la esquina de abajo y sin fondo, en todas las páginas -->
   <footer class="pie">
-    <p class="sed"><img src="/src/media/escudo.webp" width="26" height="26" alt="Escudo de Cartagena de Indias">Secretaría de Educación</p>
     <a class="credito" href="https://gruponexen.com" target="_blank" rel="noopener"><span>Desarrollado por </span><img src="/src/media/nexen.webp" width="17" height="17" alt="">Grupo NEXEN<span class="sr"> (se abre en otra pestaña)</span></a>
   </footer>
   <script type="module" src="/src/cargar.js"></script>
