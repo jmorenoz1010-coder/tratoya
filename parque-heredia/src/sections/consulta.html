@@ -1,0 +1,53 @@
+<section class="visita" id="consulta" data-tema="claro" tabindex="-1">
+  <div class="secao__in visita__in" data-vista="formulario">
+    <div class="visita__chamada">
+      <svg class="pipa" viewBox="0 0 400 300" aria-hidden="true" data-pipa>
+        <path class="pipa__linha" data-pipa-linha d="M60 300 C 120 250, 200 210, 300 120"/>
+        <g class="pipa__corpo" data-pipa-corpo>
+          <path class="pipa__q pipa__q--1" d="M300 30 L 342 84 L 300 92 Z"/>
+          <path class="pipa__q pipa__q--2" d="M300 30 L 258 84 L 300 92 Z"/>
+          <path class="pipa__q pipa__q--3" d="M258 84 L 300 92 L 300 140 Z"/>
+          <path class="pipa__q pipa__q--4" d="M342 84 L 300 92 L 300 140 Z"/>
+          <path class="pipa__contorno" d="M300 30 L 342 84 L 300 140 L 258 84 Z M300 30 L 300 140 M258 84 L 342 84"/>
+        </g>
+        <g class="pipa__lacos" data-pipa-lacos>
+          <path d="M-8 -6 L 8 6 M -8 6 L 8 -6"/><path d="M-8 -6 L 8 6 M -8 6 L 8 -6"/><path d="M-8 -6 L 8 6 M -8 6 L 8 -6"/>
+        </g>
+      </svg>
+      <h2 class="visita__titulo titulo" data-entra>
+        <span class="visita__l1">Mira el</span>
+        <span class="visita__l2">resul<span class="visita__marca">tado</span></span>
+      </h2>
+      <p class="visita__texto" data-entra>Admisiones 2027. Escribe el documento del estudiante y su fecha de nacimiento, tal como aparecen en el registro civil o la tarjeta de identidad.</p>
+      <p class="visita__nota" data-entra>¿Tienes varios hijos? Consulta uno a la vez: cada niño tiene su propio número de documento y su propio resultado.</p>
+    </div>
+
+    <form class="ficha" data-ficha novalidate>
+      <h3 class="ficha__titulo">Consulta de admisión</h3>
+      <label class="campo" data-campo>
+        <span class="campo__rotulo rot">Número de documento del estudiante</span>
+        <input class="campo__entrada" name="documento" type="text" inputmode="numeric" autocomplete="off" maxlength="24" placeholder="Sin puntos ni espacios" aria-describedby="err-doc" required>
+        <span class="campo__erro" id="err-doc" aria-live="polite"></span>
+      </label>
+      <label class="campo" data-campo>
+        <span class="campo__rotulo rot">Fecha de nacimiento del estudiante</span>
+        <input class="campo__entrada" name="nacimiento" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="día / mes / año" aria-describedby="err-nac" required>
+        <span class="campo__erro" id="err-nac" aria-live="polite"></span>
+      </label>
+      <button class="ficha__enviar" type="submit">
+        <span class="ficha__enviar-txt">Consultar</span>
+        <svg class="ficha__enviar-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 H 19 M 13 6 L 19 12 L 13 18"/></svg>
+      </button>
+      <p class="ficha__aviso" data-aviso role="alert" hidden></p>
+      <p class="ficha__legal">Usamos estos datos solo para mostrarte el resultado, según la Ley 1581 de 2012 de protección de datos personales.</p>
+      <div class="ejemplos" data-ejemplos>
+        <span class="rot">Prueba la demostración</span>
+        <button type="button" data-doc="1000000001" data-nac="14/03/2022">Admitida, jardín</button>
+        <button type="button" data-doc="1000000002" data-nac="02/08/2015">Admitido, sexto</button>
+        <button type="button" data-doc="1000000003" data-nac="20/11/2018">No admitido</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="secao__in resultado" data-vista="resultado" data-resultado tabindex="-1" aria-live="polite" hidden></div>
+</section>

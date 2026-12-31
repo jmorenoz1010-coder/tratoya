@@ -1,0 +1,18 @@
+/* Hoja única del sitio, enlazada en el <head> del index.html (importada por el JS, en el dev de Vite solo entraría después de los
+   módulos y la página aparecería cruda por un instante). Las fuentes vienen de aquí, por @import. */
+@import '@fontsource-variable/anybody/standard.css';
+@import '@fontsource-variable/lexend/index.css';
+@import '@fontsource-variable/shantell-sans/full.css';
+@import './tokens.css';
+@import './base.css';
+@import '../sections/nav.css';
+@import '../sections/hero.css';
+@import '../sections/entrada.css';
+@import '../sections/rabiscos.css';
+@import '../sections/secoes.css';
+@import '../sections/segmentos.css';
+@import '../sections/contraturno.css';
+@import '../sections/visita.css';
+@import '../sections/resultado.css';
+@import '../sections/ayuda.css';
+@import '../sections/rodape.css';

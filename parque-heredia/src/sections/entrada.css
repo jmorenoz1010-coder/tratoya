@@ -1,0 +1,48 @@
+/* La entrada: comparte el lugar del hero (empieza encima de él) y dura 4.4 pantallas de scroll. Los tiempos están en motion/entrada.js. */
+.entrada { position: relative; z-index: 2; height: 540svh; margin-top: -100svh; pointer-events: none; }
+.entrada__fija { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.entrada__lente { position: absolute; inset: 0; visibility: hidden; background: var(--papel); }
+.entrada__video { width: 100%; height: 100%; object-fit: cover; }
+.entrada__blanco { position: absolute; inset: 0; background: var(--papel); opacity: 0; }
+/* el borde del lente: rojo, amarillo y verde */
+.entrada__aro {
+  position: absolute; left: 0; top: 0; border-radius: 50%; translate: -50% -50%; visibility: hidden;
+  box-shadow: 0 0 0 7px var(--verde), 0 0 0 14px var(--amarelo), 0 0 0 21px var(--vermelho), 0 20px 60px 21px rgb(0 0 0 / 0.4);
+}
+.saltar {
+  position: fixed; right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 60; height: 46px; padding: 0 22px; border-radius: 999px;
+  background: var(--tinta); color: var(--giz); font-size: 15px; font-weight: 500;
+}
+.saltar:active { scale: 0.97; }
+.viajando .nav { translate: 0 -190%; }
+.reduzido .entrada { display: none; }
+
+/* el botón principal del tablero */
+.hero__boton {
+  position: relative; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; margin: calc(34 * var(--u)) auto 0;
+  height: max(54px, calc(64 * var(--u))); padding: 0 calc(38 * var(--u)); border-radius: 999px;
+  background: var(--amarelo); color: var(--tinta); font-size: max(17px, calc(20 * var(--u))); font-weight: 600;
+  transition: background-color 0.25s, scale 0.35s var(--curva-mola);
+}
+.hero__boton svg { width: 24px; height: 24px; transition: translate 0.35s var(--curva); }
+.hero__boton path { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) {
+  html:not(.rolando) .hero__boton:hover { background: #ffd95c; }
+  html:not(.rolando) .hero__boton:hover svg { translate: 5px 0; }
+}
+.hero__boton:active { scale: 0.97; }
+
+.demo {
+  position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 55; max-width: calc(100vw - 24px); padding: 6px 12px; border-radius: 999px;
+  background: var(--tinta); color: var(--giz); font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.14);
+}
+.viajando .demo { opacity: 0; }
+
+@media (max-width: 760px) {
+  .hero .selo { display: none; }
+  .hero__boton { margin-top: calc(30 * var(--u)); padding: 0 28px; }
+  .hero__nota { display: none; }
+  .demo { font-size: 11px; }
+  .hero .obj--livros { top: calc(168 * var(--u)); }
+  .hero .obj--aviao { top: calc(164 * var(--u)); }
+}

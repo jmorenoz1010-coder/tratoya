@@ -1,0 +1,33 @@
+.ayuda {
+  --passo: 32px; position: relative; z-index: 5; margin-top: calc(-1 * var(--raio-painel)); padding: calc(120 * var(--su)) 0 calc(60 * var(--su)); color: var(--tinta);
+  border-radius: var(--raio-painel) var(--raio-painel) 0 0;
+  background: linear-gradient(var(--grade) 1px, transparent 1px) 0 0 / var(--passo) var(--passo), linear-gradient(90deg, var(--grade) 1px, transparent 1px) 0 0 / var(--passo) var(--passo), var(--papel);
+}
+.ayuda__in { display: grid; grid-template-columns: minmax(0, 400px) 1fr; gap: calc(64 * var(--su)); align-items: start; }
+.ayuda .secao__titulo { color: var(--tinta); }
+.ayuda details { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px #dfe6dc; }
+.ayuda details + details { margin-top: 10px; }
+.ayuda summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 60px; padding: 14px 22px; font-size: 17px; font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; }
+.ayuda summary::-webkit-details-marker { display: none; }
+.ayuda summary::after { content: ''; flex: none; width: 10px; height: 10px; border: solid var(--azul); border-width: 0 2.5px 2.5px 0; rotate: 45deg; translate: 0 -3px; transition: rotate 0.25s var(--curva); }
+.ayuda details[open] summary::after { rotate: 225deg; translate: 0 3px; }
+.ayuda summary:focus-visible { outline-color: var(--azul); border-radius: 16px; }
+.ayuda details p { padding: 0 22px 20px; font-size: 16px; line-height: 1.6; color: var(--tinta-2); max-width: 64ch; }
+.adesivo--rojo { --a-cor: var(--rosa) !important; --a-giro: -3deg !important; color: #fff; }
+.adesivo--rojo::after { border-color: rgb(255 255 255 / 0.6); }
+
+.rodape__sitio { justify-self: end; color: var(--azul); font-weight: 600; font-size: 15px; }
+
+/* la marca: las placas de la fachada */
+.logo { align-items: center; gap: 10px; letter-spacing: -0.01em; }
+.logo__placas { width: 46px; height: auto; flex: none; }
+.logo__txt { display: grid; font-size: 23px; line-height: 0.95; font-stretch: 80%; text-transform: uppercase; white-space: nowrap; }
+.logo__txt small { font-family: var(--f-texto); font-size: 10px; line-height: 1.3; font-weight: 500; text-transform: none; letter-spacing: 0.01em; }
+@media (max-width: 760px) {
+  .ayuda { --passo: 26px; padding-top: calc(80 * var(--su)); }
+  .ayuda__in { grid-template-columns: 1fr; gap: 28px; }
+  .ayuda summary { font-size: 16px; padding: 14px 18px; } .ayuda details p { font-size: 15px; padding: 0 18px 18px; }
+  .rodape__sitio { justify-self: center; }
+  .rodape__copy { padding-bottom: 44px; }
+  .logo__txt { font-size: 20px; } .logo__placas { width: 40px; }
+}

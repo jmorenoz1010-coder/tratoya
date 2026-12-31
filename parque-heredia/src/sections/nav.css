@@ -1,0 +1,194 @@
+/* Barra superior: px fijos (docs/escala.md: la barra superior no es escena). Sobre el hero queda suelta; al bajar la página desaparece y, cuando la
+   página sube, vuelve como una barra de pizarrón con esquinas redondeadas (motion/nav.js). */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding: 14px var(--margem) 0;
+  pointer-events: none;
+  transition: translate 0.45s var(--curva);
+}
+.nav.is-escondida { translate: 0 -190%; }
+.nav__barra {
+  position: relative;
+  max-width: 1120px;
+  margin: 0 auto;
+  height: 58px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  pointer-events: auto;
+  transition: background-color 0.35s, box-shadow 0.35s;
+}
+.nav.is-barra .nav__barra { background: rgb(15 53 39 / 0.96); box-shadow: 0 10px 30px rgb(0 0 0 / 0.25), inset 0 0 0 1px rgb(245 242 234 / 0.06); }
+
+.nav__links {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto 1fr 1fr;
+  align-items: center;
+  justify-items: center;
+}
+.nav__link {
+  position: relative;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--giz-2);
+  padding: 8px 4px;
+  transition: color 0.25s;
+}
+/* hover: un trazo de tiza pasa por debajo de la palabra */
+.nav__link span { position: relative; }
+.nav__link span::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -5px;
+  height: 6px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 20 1, 35 5, 55 3 S 85 2, 99 4' fill='none' stroke='%23ffcf3f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.4s var(--curva);
+}
+@media (hover: hover) {
+  html:not(.rolando) .nav__link:hover { color: var(--giz); }
+  html:not(.rolando) .nav__link:hover span::after { clip-path: inset(0 0 0 0); }
+}
+.nav__link:active { color: var(--amarelo); }
+
+/* el logo: "kite" con la cometa en lugar del punto de la i */
+.nav__logo { padding: 6px 12px; display: block; }
+.logo {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--f-titulo);
+  font-weight: 900;
+  font-stretch: 100%;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--giz);
+}
+.logo__i { position: relative; display: inline-block; }
+.logo__pipa {
+  position: absolute;
+  left: 50%;
+  bottom: 0.66em;
+  width: 0.5em;
+  height: auto;
+  translate: -50% 0;
+  overflow: visible;
+  transform-origin: 50% 85%;
+  transition: rotate 0.5s var(--curva-mola);
+}
+.logo__pipa-corpo { fill: var(--amarelo); }
+.logo__pipa-fio { fill: none; stroke: var(--giz); stroke-width: 2.4; stroke-linecap: round; }
+@media (hover: hover) { html:not(.rolando) .nav__logo:hover .logo__pipa { rotate: -14deg; } }
+.nav__logo:active .logo__pipa { rotate: 10deg; }
+
+/* el botón de visita: encerrado en un círculo de tiza, con tres rayitas de resaltado */
+.nav__cta {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--giz);
+  transition: color 0.25s, scale 0.35s var(--curva-mola);
+}
+.nav__cta-volta {
+  position: absolute;
+  left: -22px;
+  top: -13px;
+  width: calc(100% + 44px);
+  height: calc(100% + 26px);
+  overflow: visible;
+  pointer-events: none;
+}
+.nav__cta-brilho { position: absolute; right: -30px; top: -20px; width: 30px; height: 30px; overflow: visible; pointer-events: none; }
+.nav__cta svg path { fill: none; stroke: var(--giz); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: stroke 0.25s; }
+.nav__cta-brilho path { stroke: var(--amarelo); }
+@media (hover: hover) {
+  html:not(.rolando) .nav__cta:hover { color: var(--amarelo); scale: 1.04; }
+  html:not(.rolando) .nav__cta:hover .nav__cta-volta path { stroke: var(--amarelo); }
+}
+.nav__cta:active { scale: 0.98; transition-duration: 0.2s; }
+
+.nav__menu { display: none; }
+
+/* celular: logo a la izquierda, "Menú" en píldora a la derecha */
+@media (max-width: 760px) {
+  .nav { padding: 10px 12px 0; }
+  .nav__barra { height: 52px; padding: 0 6px 0 14px; justify-content: space-between; }
+  .nav__links { display: contents; }
+  .nav__link, .nav__cta { display: none; }
+  .nav__logo { padding: 4px 0; }
+  .logo { font-size: 30px; }
+  .nav__menu {
+    display: inline-flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--giz);
+    color: var(--tinta);
+    font-size: 14px;
+    font-weight: 600;
+    transition: scale 0.25s var(--curva-mola), background-color 0.25s;
+  }
+  .nav__menu:active { scale: 0.97; background: var(--amarelo); }
+}
+
+/* el cajón del menú (celular): abre en 0.28 s, todo ya en su lugar */
+.menu { position: fixed; inset: 0; z-index: 70; }
+.menu[hidden] { display: none; }
+.menu__fundo { position: absolute; inset: 0; background: rgb(10 12 11 / 0.5); opacity: 0; transition: opacity 0.2s; }
+.menu.is-aberto .menu__fundo { opacity: 1; }
+.menu__gaveta {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  left: 8px;
+  padding: 64px 22px 22px;
+  border-radius: 26px;
+  background: var(--lousa-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  translate: 0 -12px;
+  opacity: 0;
+  transition: translate 0.28s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s;
+}
+.menu.is-aberto .menu__gaveta { translate: 0 0; opacity: 1; }
+.menu__fecha {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lousa-3);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--giz);
+}
+.menu__fecha:active { scale: 0.92; }
+.menu__link { font-size: 44px; color: var(--giz); padding: 4px 0; }
+.menu__link:active { color: var(--amarelo); }
+.menu__cta {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  border-radius: 999px;
+  background: var(--amarelo);
+  color: var(--tinta);
+  font-weight: 600;
+}
+.menu__cta:active { scale: 0.97; }

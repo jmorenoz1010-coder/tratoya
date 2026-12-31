@@ -1,0 +1,67 @@
+/* Tokens (base Kite, colores de la bandera de Cartagena): colores por rol, fuentes, curvas y las dos unidades de tamaño. */
+
+/* la línea solo de contorno del hero: la Anybody fija en 74% y 900, con los contornos fusionados (fonte/contorno.py). En la
+   variable, el trazo dibujaba también las superposiciones de dentro de las letras (la pierna de la R cruzando la panza). */
+@font-face {
+  font-family: 'Anybody Contorno';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('../fonts/anybody-contorno.woff2') format('woff2');
+}
+
+:root {
+  /* el pizarrón y el cuaderno */
+  --lousa: #0b2a1e;        /* fondo del hero (con las manchas de tiza) */
+  --lousa-2: #0f3527;      /* paneles oscuros de las secciones */
+  --lousa-3: #1b4737;      /* líneas y campos sobre lo oscuro */
+  --giz: #fbf6e9;          /* texto sobre lo oscuro */
+  --giz-2: #b3c7bc;        /* texto de apoyo sobre lo oscuro */
+  --papel: #fffdf6;        /* el cuaderno cuadriculado */
+  --grade: #e3e8df;        /* las líneas de la cuadrícula */
+  --tinta: #0e2018;        /* texto sobre color y sobre papel */
+  --tinta-2: #47594f;      /* texto de apoyo sobre papel */
+
+  /* los colores de la marca (los mismos de los objetos de arcilla) */
+  --amarelo: #ffc91f;
+  --azul: #12803f;
+  --azul-claro: #ff8a80;   /* el azul sobre el pizarrón, cuando es texto pequeño */
+  --rosa: #e8362c;
+  --verde: #1fa455;
+  --menta: #ffc91f;
+  --laranja: #f08c1a;
+  --vermelho: #f2392e;
+
+  /* fuentes */
+  --f-titulo: 'Anybody Variable', 'Arial Narrow', sans-serif;
+  --f-titulo-largura: 74%;  /* el ancho de la Anybody en los títulos (el eje va de 50% a 150%) */
+  --f-contorno: 'Anybody Contorno', var(--f-titulo);  /* letra solo de contorno (la misma Anybody, sin superposiciones) */
+  --f-texto: 'Lexend Variable', system-ui, sans-serif;
+  --f-mao: 'Shantell Sans Variable', 'Comic Sans MS', cursive;
+
+  /* curvas: salida suave, resorte con sobrepaso, ida y vuelta */
+  --curva: cubic-bezier(0.25, 1, 0.5, 1);
+  --curva-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --curva-io: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* unidad de las secciones: 1 px de diseño hasta 1280 de ancho, se encoge por debajo, nunca crece (docs/escala.md) */
+  --su: min(1px, 100vw / 1280);
+  /* unidad del hero (escena): sigue a la pantalla, por el ancho o por el alto, lo que sea menor (1440 × 900 = 1 px) */
+  --u: min(100vw / 1440, 100svh / 900);
+
+  --margem: calc(40 * var(--su));
+  --conteudo: 1200px;
+  --raio-painel: calc(64 * var(--su));
+  --raio-card: calc(26 * var(--su));
+}
+
+
+@media (max-width: 760px) {
+  :root {
+    --su: min(1px, 100vw / 390);
+    --u: min(100vw / 390, 100svh / 700);
+    --margem: calc(20 * var(--su));
+    --raio-painel: calc(32 * var(--su));
+    --raio-card: calc(22 * var(--su));
+  }
+}

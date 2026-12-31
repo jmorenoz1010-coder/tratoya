@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Admisiones 2027 · IE Parque Heredia, Cartagena</title>
+  <meta name="description" content="Consulta si el estudiante fue admitido en la Institución Educativa Parque Heredia, el primer colegio público trilingüe de Cartagena, y mira qué documentos llevar.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2a1e">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <!-- primera pintura: nunca la página cruda. Este script corre antes que cualquier archivo: marca el toque y decide si la apertura se reproduce. Sin JS en 4 s, la página aparece lista. -->
+  <script>
+    (function () {
+      var r = document.documentElement;
+      r.classList.add('js');
+      if (matchMedia('(hover: none)').matches) r.classList.add('toque');
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      var reduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduzido) r.classList.add('reduzido');
+      var pronto = /[?&]pronto\b/.test(location.search) || reduzido || location.hash.length > 1;
+      if (!pronto) {
+        r.classList.add('abre');
+        setTimeout(function () { if (!window.__kite) r.classList.remove('abre'); }, 4000);
+      }
+    })();
+  </script>
+  <style>
+    html { background: #0b2a1e; color: #f5f2ea; }
+    body { margin: 0; }
+    /* nada tiene transición hasta que la página se asienta (una pieza con transición nacería visible y desaparecería en el 1.er cuadro) */
+    html:not(.assentou) *, html:not(.assentou) ::before, html:not(.assentou) ::after { transition: none !important; }
+    /* con la apertura activa, las piezas del hero nacen ocultas y el JS las monta una a una */
+    html.abre [data-abre], html.abre .rabisco, html.abre .nav__cta svg, html.abre .recorte { opacity: 0; }
+  </style>
+  <link rel="stylesheet" href="/src/styles/site.css">
+</head>
+<body>
+  <!-- @secao nav -->
+  <main>
+    <!-- @secao hero -->
+    <!-- @secao consulta -->
+    <!-- @secao documentos -->
+    <!-- @secao idiomas -->
+    <!-- @secao ayuda -->
+  </main>
+  <!-- @secao rodape -->
+  <!-- @secao rabiscos-defs -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

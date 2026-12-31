@@ -1,0 +1,29 @@
+<p class="demo" role="note">Demostración · datos ficticios</p>
+<header class="nav" data-nav>
+  <div class="nav__barra" data-abre>
+    <nav class="nav__links" aria-label="Principal">
+      <a class="nav__link" href="#documentos"><span>Documentos</span></a>
+      <a class="nav__link" href="#idiomas"><span>Tres idiomas</span></a>
+      <a class="nav__logo" href="#topo" aria-label="Institución Educativa Parque Heredia, volver al inicio">
+        <!-- @secao marca -->
+      </a>
+      <a class="nav__link" href="#ayuda"><span>Ayuda</span></a>
+      <a class="nav__cta" href="#consulta" data-consultar>
+        <span class="nav__cta-txt">Consultar resultado</span>
+        <svg class="nav__cta-volta" viewBox="0 0 230 74" preserveAspectRatio="none" aria-hidden="true"><path data-traco d="M34 15 C 88 2, 190 4, 213 26 C 230 43, 196 64, 112 66 C 42 68, 9 55, 13 36 C 17 19, 52 10, 104 9"/></svg>
+        <svg class="nav__cta-brilho" viewBox="0 0 40 40" aria-hidden="true"><path data-traco d="M8 30 L 15 22"/><path data-traco d="M18 34 L 30 30"/><path data-traco d="M14 18 L 16 6"/></svg>
+      </a>
+    </nav>
+    <button class="nav__menu" type="button" aria-expanded="false" aria-controls="menu"><span>Menú</span></button>
+  </div>
+</header>
+<div class="menu" id="menu" hidden>
+  <div class="menu__fundo" data-fecha></div>
+  <div class="menu__gaveta" role="dialog" aria-modal="true" aria-label="Menú">
+    <button class="menu__fecha" type="button" data-fecha aria-label="Cerrar el menú"><span aria-hidden="true">×</span></button>
+    <a class="menu__link titulo" href="#documentos">Documentos</a>
+    <a class="menu__link titulo" href="#idiomas">Tres idiomas</a>
+    <a class="menu__link titulo" href="#ayuda">Ayuda</a>
+    <a class="menu__cta" href="#consulta" data-consultar>Consultar resultado</a>
+  </div>
+</div>
