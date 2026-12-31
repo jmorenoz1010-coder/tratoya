@@ -27,7 +27,8 @@ export function consulta() {
   const vista = sec.querySelector('[data-vista]'), hoja = sec.querySelector('[data-resultado]'), form = sec.querySelector('[data-ficha]');
   const aviso = form.querySelector('[data-aviso]'), tablero = sec.querySelector('[data-tablero]');
   const { documento, apellido } = form.elements;
-  let recibido = null;
+  const nota = sec.querySelector('[data-cita]');
+  let turno = 0; // cambia al limpiar: una respuesta que llegue tarde ya no se muestra
 
   const pone = (el, msg) => {
     const c = el.closest('[data-campo]');
@@ -55,11 +56,12 @@ export function consulta() {
     let primero = null;
     for (const [el, f] of revisa) { const m = f(); pone(el, m); if (m) primero ||= el; }
     if (primero) { primero.focus({ preventScroll: true }); falla('incompleto'); }
+    const este = ++turno;
     const j = await llama('consulta_admision', { documento: documento.value, apellido: apellido.value });
+    if (este !== turno) return;
     if (j.error) falla(j.error);
     j.grado = GRADOS[j.nivel];
-    recibido = j;
-    setTimeout(() => { if (recibido === j) muestra(j); }, 1200); // deja ver el botón lleno y el globo
+    setTimeout(() => { if (este === turno) muestra(j); }, 1200); // deja ver el botón lleno y el globo
   }
 
   const deslizador = boton(form.querySelector('[data-enviar]'), {
@@ -70,28 +72,46 @@ export function consulta() {
   const escribe = montaTablero(tablero);
   if (location.hash === '#consulta') escribe(TABLERO.inicio);
 
-  function cambia(aResultado) {
-    vista.hidden = aResultado; hoja.hidden = !aResultado;
-    scrollTo(0, 0);
+  /** el vidrio del cuadro: antes de consultar, la hora; después, el día exacto de ese estudiante */
+  function anota(j) {
+    const c = j?.estado === 'admitido' && cita(j.nivel);
+    nota.innerHTML = c
+      ? `<b>${c.dia}</b><span><strong>${c.semana} ${c.dia} de ${c.mes}</strong>${esc(j.grado)}. ${HORA}</span>`
+      : '<b>9:00</b><span><strong>Desde las 9:00\u00a0a.\u00a0m.</strong>El día exacto sale en el resultado</span>';
   }
 
+  /** no queda nada de la consulta: ni en la hoja, ni en los campos, ni en el dispositivo */
+  function limpia() {
+    turno++;
+    form.reset();
+    for (const el of revisa.keys()) pone(el, '');
+    aviso.hidden = true;
+    hoja.innerHTML = '';
+    delete sec.dataset.estado;
+    anota();
+    deslizador.regresa();
+    vista.hidden = false; hoja.hidden = true;
+    document.querySelector('.papelillos')?.remove();
+  }
+  limpia();
+  // el navegador puede revivir la página tal como quedó, o rellenar los campos al recargar
+  addEventListener('pageshow', (e) => { if (e.persisted) { limpia(); escribe(TABLERO.inicio); } else form.reset(); });
+  // versiones anteriores guardaban las casillas marcadas
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('ph-lista-')) localStorage.removeItem(k); } catch { /* sin almacenamiento */ }
+
   function muestra(j) {
-    recibido = null;
     sec.dataset.estado = j.estado;
+    anota(j);
     escribe(TABLERO[j.estado] ?? TABLERO.inicio);
     hoja.innerHTML = (j.estado === 'admitido' ? admitido(j) : j.estado === 'no_admitido' ? noAdmitido(j) : revision(j))
       + '<button class="enlace" type="button" data-otra>Consultar otro estudiante</button>';
-    cambia(true);
+    vista.hidden = true; hoja.hidden = false;
+    scrollTo(0, 0);
     hoja.focus({ preventScroll: true });
     hoja.querySelector('[data-otra]').addEventListener('click', () => {
-      form.reset();
-      for (const el of revisa.keys()) pone(el, '');
-      hoja.innerHTML = '';
-      aviso.hidden = true;
-      delete sec.dataset.estado;
+      limpia();
       escribe(TABLERO.inicio);
-      deslizador.regresa();
-      cambia(false);
+      scrollTo(0, 0);
       documento.focus({ preventScroll: true });
     });
     if (j.estado === 'admitido') { lista(j); papelillos(); }
@@ -99,26 +119,19 @@ export function consulta() {
 
   function lista(j) {
     const cajas = [...hoja.querySelectorAll('.lista input')], cuenta = hoja.querySelector('[data-cuenta]'), barra = hoja.querySelector('[data-barra]');
-    // recuerda lo marcado en este dispositivo, sin guardar el nombre ni el documento
-    const clave = `ph-lista-${j.nivel}`;
-    let marcas = [];
-    try { marcas = JSON.parse(localStorage.getItem(clave)) || []; } catch { /* sin almacenamiento: la lista funciona igual */ }
-    cajas.forEach((c, i) => { c.checked = marcas.includes(i); });
     const pinta = () => {
       const n = cajas.filter((c) => c.checked).length;
       cuenta.textContent = n === cajas.length ? 'Todo listo' : `${n} de ${cajas.length}`;
       barra.style.scale = `${n / cajas.length} 1`;
     };
     pinta();
-    hoja.querySelector('.lista').addEventListener('change', () => {
-      pinta();
-      try { localStorage.setItem(clave, JSON.stringify(cajas.flatMap((c, i) => (c.checked ? [i] : [])))); } catch { /* igual */ }
-    });
+    hoja.querySelector('.lista').addEventListener('change', pinta);
     hoja.querySelector('[data-imprime]').addEventListener('click', () => print());
     hoja.querySelector('[data-calendario]')?.addEventListener('click', () => calendario(cita(j.nivel)));
   }
 
   return {
+    limpia,
     /** al llegar del video: con teclado físico, listo para escribir; en el celular, sin abrir el teclado de golpe */
     entra() {
       if (!sec.dataset.estado) escribe(TABLERO.inicio);

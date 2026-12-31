@@ -13,15 +13,48 @@
   <link rel="stylesheet" href="/src/estilo.css">
 </head>
 <body>
+  <!-- el inicio: qué es la página, cómo funciona y la entrada del colegio. El cambio de bloque en 3D está en bloques.js -->
+  <div class="pista" data-pista>
+  <div class="escenario">
+  <header class="bloque presenta" data-bloque>
+    <p class="presenta__marca"><svg viewBox="0 0 64 44" aria-hidden="true"><path fill="#d8202b" d="M2 14 14 4l10 28-6 6ZM17 3l21-2-8 33Z"/><path fill="#ffd60a" d="m28 13 35 3-3 13-36-2Z"/><path fill="#0b8a43" d="m36 31 26 1-3 10-26-2Z"/></svg> Parque Heredia</p>
+    <img class="cosa cosa--crayon" src="/src/media/giz.webp" alt="" draggable="false">
+    <img class="cosa cosa--lupa" src="/src/media/lupa.webp" alt="" draggable="false">
+    <img class="cosa cosa--libros" src="/src/media/livros.webp" alt="" draggable="false">
+    <img class="cosa cosa--avion" src="/src/media/aviao.webp" alt="" draggable="false">
+    <svg class="garabato garabato--uno" viewBox="0 0 180 140" aria-hidden="true"><path pathLength="1" d="M8 118C30 136 64 128 70 104 76 82 50 76 44 94 38 114 70 124 100 112c24-10 42-16 64-22"/></svg>
+    <svg class="garabato garabato--dos" viewBox="0 0 40 40" aria-hidden="true"><path pathLength="1" d="M20 4c1 10 6 15 16 16-10 1-15 6-16 16-1-10-6-15-16-16C14 19 19 14 20 4Z"/></svg>
+    <div class="presenta__centro">
+      <h1 class="lema"><span>¿Quedó</span> <span class="lema__sol">admitido?</span> <span class="lema__hueco">Consúltalo</span> <span class="lema__parche">aquí</span></h1>
+      <p class="presenta__texto">Esta es la página de admisiones 2027 de la IE Parque Heredia. Con dos datos del estudiante sabes si tiene cupo, qué día le toca ir y qué debe llevar.</p>
+      <div class="presenta__botones">
+        <a class="pildora" href="#consulta" data-ir="2">Consultar ahora</a>
+        <a class="flecha" href="#como" data-ir="1">Cómo funciona <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <section class="bloque como" id="como" data-bloque>
+    <div class="como__dentro">
+      <h2>Así de <span class="adhesivo">fácil</span></h2>
+      <ol class="cuaderno">
+        <li><img src="/src/media/lupa.webp" alt="" draggable="false"><div><b>1</b><h3>Escribe dos datos</h3><p>El documento y el primer apellido del estudiante.</p></div></li>
+        <li><img src="/src/media/mochila.webp" alt="" draggable="false"><div><b>2</b><h3>Mira si tiene cupo</h3><p>El resultado sale al instante, con su grado.</p></div></li>
+        <li><img src="/src/media/livros.webp" alt="" draggable="false"><div><b>3</b><h3>Ve el día que le toca</h3><p>La fecha exacta y los papeles que debes llevar.</p></div></li>
+      </ol>
+      <a class="pildora pildora--verde" href="#consulta" data-ir="2">Ir a la consulta</a>
+    </div>
+  </section>
+
   <!-- la portada: el primer cuadro del video y el botón de deslizar en el centro. Al completarlo, el video cruza la puerta y termina en blanco -->
-  <header class="portada" data-portada>
-    <h1 class="sr">Admisiones 2027, Institución Educativa Parque Heredia, Cartagena</h1>
+  <section class="portada bloque" data-portada data-bloque aria-label="Entrada del colegio">
+    <h2 class="sr">Entrar a la consulta</h2>
     <div class="escena" data-escena>
       <picture>
         <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcset="/src/media/entrada-movil.avif">
         <source media="(max-aspect-ratio: 4/5)" srcset="/src/media/entrada-movil.webp">
         <source type="image/avif" srcset="/src/media/entrada.avif">
-        <img src="/src/media/entrada.webp" alt="Entrada de la Institución Educativa Parque Heredia" fetchpriority="high" draggable="false">
+        <img src="/src/media/entrada.webp" alt="Entrada de la Institución Educativa Parque Heredia" draggable="false">
       </picture>
       <video data-video muted playsinline preload="none" tabindex="-1" aria-hidden="true" disablepictureinpicture></video>
     </div>
@@ -31,7 +64,10 @@
     </div>
     <div class="blanco"></div>
     <button class="saltar" type="button" data-saltar hidden>Saltar</button>
-  </header>
+  </section>
+  </div>
+  <i class="tope" style="--i:0"></i><i class="tope" style="--i:1"></i><i class="tope" style="--i:2"></i>
+  </div>
 
   <main class="consulta" data-consulta>
     <div class="columna">
@@ -85,8 +121,8 @@
       <img class="util util--libros" src="/src/media/livros.webp" alt="" loading="lazy" draggable="false">
       <img class="util util--morral" src="/src/media/mochila.webp" alt="" loading="lazy" draggable="false">
       <div class="vidrios">
-        <p class="vidrio"><b>9:00</b><span><strong>12 al 18 de enero</strong>Por grados y orden de llegada</span></p>
-        <p class="vidrio"><b>3</b><span><strong>Español, inglés y francés</strong>Primer colegio público trilingüe de Cartagena</span></p>
+        <p class="vidrio" data-cita></p>
+        <p class="vidrio"><b>3</b><span><strong>Tres idiomas</strong>Español, inglés y francés</span></p>
       </div>
     </aside>
   </main>

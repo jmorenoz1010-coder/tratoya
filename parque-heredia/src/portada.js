@@ -12,7 +12,7 @@ const ATASCO = 3000; // ms con el video detenido antes de rendirse
 const DURA = 3.2;    // s del paseo
 const COLA = 0.5;    // s finales del video que se funden con el blanco (igual que la transición de .blanco)
 
-export function portada({ alLlegar, adelanta }) {
+export function portada({ alLlegar, alSalir, adelanta, bloques }) {
   const raiz = document.documentElement;
   const sec = document.querySelector('[data-portada]'), escena = sec.querySelector('[data-escena]');
   const video = sec.querySelector('video'), saltar = sec.querySelector('[data-saltar]');
@@ -121,7 +121,7 @@ export function portada({ alLlegar, adelanta }) {
   }
 
   /** la dirección manda: con #consulta, el formulario; sin él, la portada (así funciona el botón "atrás") */
-  function muestra() {
+  function muestra(bloque = 2) {
     const en = location.hash === '#consulta';
     raiz.classList.toggle('en-consulta', en);
     raiz.classList.remove('viajando');
@@ -131,8 +131,11 @@ export function portada({ alLlegar, adelanta }) {
     sec.querySelector('.paseo')?.remove();
     video.pause();
     if (video.readyState) video.currentTime = 0;
-    scrollTo(0, 0);
-    if (en) alLlegar(); else { trae(); boton.regresa(); boton.enfoca(); }
+    if (en) { scrollTo(0, 0); alLlegar(); return; }
+    alSalir(); // al volver al inicio no queda nada de la última consulta
+    bloques.salta(bloque);
+    trae(); boton.regresa();
+    if (bloque === 2) boton.enfoca();
   }
 
   const boton = montaBoton(sec.querySelector('[data-consultar]'), {
@@ -143,7 +146,7 @@ export function portada({ alLlegar, adelanta }) {
   document.querySelector('[data-inicio]').addEventListener('click', (e) => {
     e.preventDefault();
     history.pushState(null, '', location.pathname);
-    muestra();
+    muestra(0);
   });
   addEventListener('popstate', () => {
     termina();

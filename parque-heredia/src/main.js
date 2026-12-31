@@ -1,5 +1,6 @@
 import { portada } from './portada.js';
 import { consulta } from './consulta.js';
+import { bloques } from './bloques.js';
 
 const ficha = consulta();
 const cuadro = document.querySelector('[data-cuadro]');
@@ -9,7 +10,7 @@ function adelanta() {
   for (const i of document.querySelectorAll('.util')) i.loading = 'eager';
   document.fonts?.load('900 40px "Anybody Variable"').catch(() => {});
 }
-portada({ alLlegar: ficha.entra, adelanta });
+portada({ alLlegar: ficha.entra, alSalir: ficha.limpia, adelanta, bloques: bloques() });
 
 // con mouse, los útiles se mueven apenas, cada uno según su profundidad
 if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
