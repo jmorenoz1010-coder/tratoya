@@ -25,6 +25,24 @@ a { color: var(--verde); }
 .boton:active { scale: .98; }
 @media (hover: hover) { .boton:hover { background: var(--verde-2); } }
 
+/* ---------- la franja de la Secretaría y el crédito, en todas las páginas ---------- */
+:root { --franja: calc(50px + env(safe-area-inset-top)); --pie: 58px; }
+html { scroll-padding-top: calc(var(--franja) + 12px); }
+body { padding-top: var(--franja); }
+.institucional { position: fixed; inset: 0 0 auto; z-index: 8; display: flex; align-items: center; justify-content: center; gap: 10px; height: var(--franja); padding: env(safe-area-inset-top) 16px 0; background: rgb(255 253 247 / .97); box-shadow: 0 1px 0 rgb(20 35 27 / .09); pointer-events: none; }
+.institucional img { flex: none; width: 34px; height: 34px; }
+.institucional p { display: grid; font-size: 12px; line-height: 1.3; color: var(--tinta-2); }
+.institucional b { font-size: 14px; font-weight: 600; color: var(--tinta); }
+.pie { position: relative; display: grid; place-items: center; height: var(--pie); background: var(--papel); }
+.credito { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 12px; color: var(--tinta-2); font-size: 14px; text-decoration: none; }
+.credito b { font-weight: 600; color: var(--tinta); }
+.credito img { border-radius: 6px; }
+@media (hover: hover) { .credito:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+html:not(.en-consulta) body:not(.carga) .pie { display: none; }
+.credito--portada { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); translate: -50% 0; padding: 0 16px 0 12px; border-radius: 999px; background: rgb(10 24 17 / .62); color: #e4ece7; white-space: nowrap; transition: opacity .3s; }
+.credito--portada b { color: #fff; }
+.viajando .credito--portada { opacity: 0; pointer-events: none; }
+
 /* ---------- portada ---------- */
 .portada { position: fixed; inset: 0; height: 100vh; height: 100svh; overflow: hidden; background: #77706d; }
 .escena { position: absolute; inset: 0; transform-origin: 50% 0; }
@@ -62,7 +80,7 @@ a { color: var(--verde); }
 /* ---------- consulta: el formulario y, al lado, el cuadro ---------- */
 html:not(.en-consulta) .consulta { display: none; }
 .en-consulta .portada { display: none; }
-.consulta { position: relative; isolation: isolate; min-height: 100svh; display: grid; padding: 14px; background: var(--papel); }
+.consulta { position: relative; isolation: isolate; min-height: calc(100svh - var(--franja) - var(--pie)); display: grid; padding: 14px; background: var(--papel); }
 /* el cuaderno cuadriculado y unas luces muy suaves, verde y amarilla */
 .consulta::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
   radial-gradient(46vmax 40vmax at 0 100%, rgb(255 221 40 / .2), transparent 70%), radial-gradient(40vmax 34vmax at 0 0, rgb(31 164 85 / .11), transparent 70%), radial-gradient(38vmax 34vmax at 58% 105%, rgb(11 138 67 / .1), transparent 70%); }
@@ -146,7 +164,7 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
   .hoja { margin: auto; padding: 24px 0; }
   h2 { font-size: 48px; }
   .intro { font-size: 19px; }
-  .cuadro { position: sticky; top: 16px; height: calc(100svh - 32px); min-height: 560px; border-radius: 32px; }
+  .cuadro { position: sticky; top: calc(var(--franja) + 16px); height: calc(100svh - var(--franja) - var(--pie) - 24px); min-height: 540px; border-radius: 32px; }
   .cuadro__saludo { --w: min(6.6cqw, 7.4cqh); left: 50%; top: 5cqh; translate: -50% 0; }
   .util--avion { width: 22cqw; right: 4cqw; top: 41cqh; }
   .util--crayon { width: 118px; right: 6px; top: 26px; --g: 6deg; }
@@ -201,6 +219,7 @@ h3 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 @media print {
+  body { padding: 0; } .institucional { position: static; justify-content: flex-start; box-shadow: none; } .pie { display: none; }
   .marca, .cuadro, .papelillos, .sello, .barra, .boton, .enlace, [data-cuenta] { display: none !important; }
   .consulta { padding: 0; max-width: none; } .lista label { min-height: 0; padding: 7px 0; } .cita, .carpeta { padding: 0; background: none; color: #000; box-shadow: none; } .cita p { color: #000; } .hoja { max-width: none; } .consulta, .consulta::before, .consulta::after { display: block; background: none; }
 }
