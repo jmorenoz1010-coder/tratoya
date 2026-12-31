@@ -4,8 +4,7 @@
 // (arquivos/fonte/cockpit/cantos.mjs), así que sigue su perspectiva. Todo se suma en luz lineal, como en una cámara de
 // exposición fija: la luz de la pantalla se suma por encima del vidrio apagado de la foto (los reflejos del vidrio
 // siguen por encima de la imagen, iguales encendida y apagada), enciende un poco la mesa de abajo y hace un halo fino
-// de lente solo del lado de afuera, con el color del borde de la imagen; el grano de película pasa por encima de todo
-// junto. La imagen y el texto tienen la misma suavidad que la foto a esa distancia. La pantalla se enciende como una
+// de lente solo del lado de afuera, con el color del borde de la imagen. La imagen y el texto tienen la misma suavidad que la foto a esa distancia. La pantalla se enciende como una
 // pantalla de verdad (un destello gris de la luz de fondo, dos parpadeos, llega la imagen), la cámara respira despacio
 // y entra con el scroll.
 import { contexto, programa, triangulo, textura, atualiza, liga, cobre } from './gl.js';
@@ -17,7 +16,6 @@ const VOLTA_LISTA = 16;       // segundos para que la lista dé una vuelta enter
 const BRILHO = 1.0;           // la luz de la pantalla (1 = los tonos del filme tal como son)
 const HALO = [0.015, 0.012];  // el halo de lente fuera de la imagen: cercano (color del borde) y ancho (el promedio)
 const MACIO = [0.8, 1.0];     // cuánto se suavizan filme y lista (sesgo de mipmap), para no quedar más nítidos que la foto
-const GRAO = 0.036;
 
 const FRAG = `#version 300 es
 precision highp float;
@@ -37,9 +35,9 @@ uniform float uFeedAsp;
 uniform vec2 uListaEsc;
 uniform float uRolagem;
 uniform float uAcesa;
-uniform float uTempo;
-uniform float uMovimento;
-uniform float uDpr;
+uniform float uPleno;     // 0 = el video en la tableta, 1 = llenando la ventana
+uniform float uAbre;      // 0 a 1: el video abriéndose para dejar ver la sección siguiente
+uniform float uTelaAsp;   // ancho / alto de la ventana
 uniform vec3 uVaza;
 uniform vec3 uLed;
 uniform float uFotoAsp;
@@ -73,20 +71,25 @@ vec2 noFilme(vec2 c) {
   f.y += (ruido(f * vec2(9.0, 6.0) + vec2(t * 0.3, 0.0)) - 0.5) * 0.0028 * perto;
   return vec2(f.x, 1.0 - f.y);
 }
+// el mismo filme cubriendo la ventana entera; sigue acercándose mientras se abre
+vec2 naJanela() {
+  vec2 e = vec2(min(1.0, uTelaAsp / uFeedAsp), min(1.0, uFeedAsp / uTelaAsp)) / (1.03 + 0.3 * uAbre);
+  return 0.5 + (vUv - 0.5) * e;
+}
 vec3 graduaFilme(vec3 col) {
   float l = dot(col, vec3(0.299, 0.587, 0.114));
   col = mix(vec3(l), col, 0.84);
-  return mix(col, col * vec3(0.86, 1.02, 1.05), (1.0 - l) * 0.35) * 0.74;   // un poco abajo, para que la lista se lea
+  return mix(col, col * vec3(0.86, 1.02, 1.05), (1.0 - l) * 0.35) * mix(0.74, 1.0, uPleno);   // un poco abajo, para que la lista se lea
 }
 
 // lo que muestra la pantalla, en sRGB: el filme y la lista (textura con el texto claro y la sombra oscura,
 // premultiplicada, corriendo en bucle, apagándose arriba y abajo)
 vec3 tela(vec2 c) {
-  vec3 col = graduaFilme(texture(uFeed, noFilme(c), ${MACIO[0].toFixed(2)}).rgb);
+  vec3 col = graduaFilme(texture(uFeed, mix(noFilme(c), naJanela(), uPleno), ${MACIO[0].toFixed(2)} * (1.0 - uPleno)).rgb);
   vec2 s = vec2((c.x - 0.5) * uAspecto, c.y);
   vec2 lu = vec2(0.5 + s.x / uListaEsc.x, s.y / uListaEsc.y + uRolagem);
   vec4 tx = texture(uLista, vec2(lu.x, 1.0 - lu.y), ${MACIO[1].toFixed(2)});
-  float masc = smoothstep(0.0, 0.2, c.y) * (1.0 - smoothstep(0.8, 1.0, c.y));
+  float masc = smoothstep(0.0, 0.2, c.y) * (1.0 - smoothstep(0.8, 1.0, c.y)) * (1.0 - smoothstep(0.0, 0.45, uPleno));
   return col * (1.0 - tx.a * masc) + tx.rgb * masc;
 }
 
@@ -127,7 +130,7 @@ void main() {
   vec2 fora = max(abs(c - 0.5) - 0.5, 0.0) * vec2(uAspecto, 1.0);
   float d = hq.z > 0.0 ? length(fora) : 9.0;
   vec3 luz = (uVaza * imagem * excesso + vec3(0.0018, 0.0022, 0.0026) * fundo + vec3(0.008, 0.009, 0.011) * clarao) * pisca;
-  L *= mix(1.0, uVidro, vidro);
+  L *= mix(1.0, uVidro * (1.0 - uPleno), vidro);
   L += luz * uLuzMesa * exp(-d * 3.0) * smoothstep(0.98, 1.3, c.y) * (1.0 - vidro);
   if (d < 0.6) {
     vec3 aresta = linear(graduaFilme(textureLod(uFeed, noFilme(clamp(c, 0.0, 1.0)), 3.5).rgb)) * imagem * excesso * pisca;
@@ -143,10 +146,20 @@ void main() {
   }
 
   vec3 col = pow(L, vec3(1.0 / 2.2));
-  // grano de película por encima de la foto y la pantalla juntas (en px de CSS, 24 cuadros por segundo)
-  float g = hash12(floor(gl_FragCoord.xy / uDpr) + floor(uTempo * 24.0) * vec2(31.0, 17.0)) - 0.5;
-  col += g * ${GRAO.toFixed(3)} * (0.4 + 0.6 * smoothstep(0.0, 0.5, dot(col, vec3(0.33))));
-  cor = vec4(col, 1.0);
+  // la salida: el video se abre desde el centro como una estela, con el borde de espuma, y deja ver el mar de la página
+  float a = 1.0;
+  if (uAbre > 0.0) {
+    vec2 p = (vUv - 0.5) * vec2(uTelaAsp, 1.0);
+    float r = length(p) / (0.5 * length(vec2(uTelaAsp, 1.0)));
+    vec2 q2 = p * 3.2 - normalize(p + 1e-4) * uAbre * 1.4;
+    float n = ruido(q2) * 0.55 + ruido(q2 * 2.3 + 7.0) * 0.28 + ruido(q2 * 5.1 + 3.0) * 0.17;
+    float v = r * 0.72 + n * 0.42 - (uAbre * 1.3 - 0.1);
+    a = smoothstep(0.0, 0.012, v);
+    float encaje = smoothstep(0.3, 0.62, ruido(q2 * 9.0) * 0.6 + ruido(q2 * 19.0) * 0.4);
+    float espuma = (1.0 - smoothstep(0.0, 0.035, v)) + (1.0 - smoothstep(0.03, 0.16, v)) * encaje * 0.75;
+    col = mix(col, vec3(0.93, 0.97, 0.96), clamp(espuma, 0.0, 1.0) * smoothstep(0.0, 0.08, uAbre));
+  }
+  cor = vec4(col, a);
 }`;
 
 /**
@@ -217,7 +230,7 @@ const quadroSeguinte = () => new Promise((ok) => requestAnimationFrame(() => ok(
  * aoPintar: se llama después de cada dibujo (la página reubica el área de clic). Devuelve null sin WebGL2.
  */
 export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento = true, respira = [1, 1], aoPintar = null }) {
-  const gl = contexto(canvas, { alpha: false });
+  const gl = contexto(canvas, { alpha: true });
   if (!gl) return null;
   let prog;
   try {
@@ -236,7 +249,7 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
   const caixa = canvas.getBoundingClientRect();
   const estado = {
     w: 0, h: 0, cw: Math.max(1, caixa.width), ch: Math.max(1, caixa.height), dpr: 1, tempo: 0, vivo: false, ultimo: 0,
-    pronto: false, acesa: 0, zoom: 1, desloc: [0, 0], paralaxe: 0,
+    pronto: false, acesa: 0, zoom: 1, desloc: [0, 0], paralaxe: 0, mira: [0, 0], pleno: 0, abre: 0,
   };
   let texFoto = null, texFeed = null, texLista = null, feedAsp = 16 / 9, listaEsc = [1, 1], vaza = [0, 0, 0];
   let raf = 0;
@@ -260,9 +273,10 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
   // la cámara en uso: el desplazamiento es la respiración (lenta) más el paralaje de la entrada
   function camera() {
     const t = estado.tempo * (movimento ? 1 : 0);
+    const calma = 1 - estado.pleno;
     return [
-      (0.0016 * Math.sin(t * 0.31) + 0.0009 * Math.sin(t * 0.67 + 2.1)) * respira[0],
-      (0.0012 * Math.sin(t * 0.23 + 1.0) + 0.0007 * Math.sin(t * 0.53)) * respira[1] + estado.paralaxe,
+      (0.0016 * Math.sin(t * 0.31) + 0.0009 * Math.sin(t * 0.67 + 2.1)) * respira[0] * calma + estado.mira[0],
+      (0.0012 * Math.sin(t * 0.23 + 1.0) + 0.0007 * Math.sin(t * 0.53)) * respira[1] * calma + estado.paralaxe + estado.mira[1],
     ];
   }
 
@@ -291,9 +305,9 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
     gl.uniform2f(u.uListaEsc, ...listaEsc);
     gl.uniform1f(u.uRolagem, movimento ? estado.tempo / VOLTA_LISTA : 0.18);
     gl.uniform1f(u.uAcesa, estado.acesa);
-    gl.uniform1f(u.uTempo, estado.tempo);
-    gl.uniform1f(u.uMovimento, movimento ? 1 : 0);
-    gl.uniform1f(u.uDpr, estado.dpr);
+    gl.uniform1f(u.uPleno, estado.pleno);
+    gl.uniform1f(u.uAbre, estado.abre);
+    gl.uniform1f(u.uTelaAsp, estado.cw / estado.ch);
     gl.uniform3f(u.uVaza, ...vaza);
     gl.uniform3f(u.uLed, ...led);
     gl.uniform1f(u.uFotoAsp, FW / FH);
@@ -367,6 +381,8 @@ export function criaTela(canvas, { cena, foto, feed, destinos, fonte, movimento 
     get acesa() { return estado.acesa; },
     set zoom(v) { estado.zoom = v; if (!estado.vivo) pinta(); },
     get zoom() { return estado.zoom; },
+    /** el viaje hacia dentro de la tableta: mira (desplazamiento de la foto), pleno y abre (0 a 1) */
+    viaja(mira, pleno, abre) { Object.assign(estado, { mira, pleno, abre }); if (!estado.vivo) pinta(); },
     set paralaxe(v) { estado.paralaxe = v; if (!estado.vivo) pinta(); },
     tamanhos() { if (estado.pronto) { tamanhos(); pinta(); } },
     liga() {

@@ -1,11 +1,11 @@
 <footer class="rodape" data-rolagem="fim">
   <section class="contato" id="contato" aria-labelledby="contato-titulo">
-    <div class="cabeca grao-p">
+    <div class="cabeca">
       <p class="cabeca__num" aria-hidden="true"><span class="corte"><span>/08</span></span></p>
       <h2 class="cabeca__rotulo" id="contato-titulo"><span class="corte"><span>%texto:RESERVA.rotulo%</span></span></h2>
       <p class="cabeca__lema" aria-hidden="true"><span class="corte"><span>%marca:nome%</span></span></p>
     </div>
-    <p class="contato__pergunta grao-m">%linhas:RESERVA.pergunta%</p>
+    <p class="contato__pergunta">%linhas:RESERVA.pergunta%</p>
     <form class="reserva" id="reserva" novalidate>
       <fieldset class="reserva__bloco"><legend>1. El plan</legend><div class="opcoes opcoes--planos"><!-- @lista r-planos --></div>
         <div class="reserva__paradas" hidden><p>¿Qué paradas quieres?</p><div class="opcoes"><!-- @lista r-paradas --></div></div></fieldset>
@@ -25,16 +25,16 @@
       </div>
     </form>
   </section>
-  <nav class="rodape__mapa grao-p" aria-label="Pie de página">
+  <nav class="rodape__mapa" aria-label="Pie de página">
     <a class="rodape__simbolo" href="#inicio" aria-label="%marca:nome%, volver al inicio"><!-- @svg simbolo --></a>
     <ul class="rodape__pagina"><!-- @lista rodape-pagina --></ul>
     <ul class="rodape__redes"><!-- @lista rodape-redes --></ul>
   </nav>
   <div class="rodape__palavra" aria-hidden="true">
     <canvas class="rodape__gl"></canvas>
-    <p class="rodape__palavra-txt grao-g">%letras:MARCA.palavra%</p>
+    <p class="rodape__palavra-txt">%letras:MARCA.palavra%</p>
   </div>
-  <div class="rodape__pe grao-p">
+  <div class="rodape__pe">
     <p><span class="corte"><span>WhatsApp %marca:telefono%</span></span></p>
     <p><span class="corte"><span>%marca:cidades%</span></span></p>
     <p><span class="corte"><span>© %marca:ano% %marca:nome%</span></span></p>

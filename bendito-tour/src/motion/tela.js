@@ -5,6 +5,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { criaTela, projeta } from '../gl/tela.js';
+import { cobre } from '../gl/gl.js';
 import { matrix3d } from '../gl/homografia.js';
 import { TELA } from '../config.js';
 import { reduzido, toque } from './util.js';
@@ -16,6 +17,12 @@ const PARALAXE = 0.045;    // en la entrada la foto avanza más despacio que la 
 const LIGA_EM = 'top 40%'; // la pantalla se enciende cuando el vidrio entero ya está a la vista
 const LIGA_DUR = 1.1;      // la pantalla encendiéndose
 const DESLIGA_DUR = 0.28;
+// el viaje, en fracción del scroll con la escena fija: la cámara se acerca, entra en la tableta hasta que el video llena la
+// ventana, se queda un momento y el video se abre en espuma sobre la sección siguiente
+const MERGULHO = [0.2, 0.56];
+const ABRE = [0.7, 0.98];
+const parte = (p, [a, b]) => gsap.utils.clamp(0, 1, (p - a) / (b - a));
+const suave = (x) => x * x * (3 - 2 * x);
 const ALVO = [1000, 658];  // el tamaño de dibujo del .tela__tela (el área de clic y la versión sin WebGL)
 
 export function iniciaTela({ abreFilme }) {
@@ -48,6 +55,7 @@ export function iniciaTela({ abreFilme }) {
   const cam = { zoom: zooms()[0], paralaxe: 0 };
   let tela = null;
   let viva = false;          // el WebGL ya pinta (antes de eso, y si falla, vale la cuenta sin él)
+  let viagem = null;         // el ScrollTrigger del viaje
   let ativa = false;         // la sección está en pantalla
 
   // el .tela__tela sobre la pantalla de la foto, siguiendo la cámara (a cada cuadro con el WebGL vivo, por la respiración)
@@ -59,6 +67,38 @@ export function iniciaTela({ abreFilme }) {
     palco.style.setProperty('--tela-y', `${((cantos[2][1] + cantos[3][1]) / 2).toFixed(1)}px`);
     palco.style.setProperty('--tela-cx', `${((cantos[0][0] + cantos[2][0]) / 2).toFixed(1)}px`);
     palco.style.setProperty('--tela-cy', `${((cantos[0][1] + cantos[2][1]) / 2).toFixed(1)}px`);
+  };
+  // dónde queda la cámara en el punto p del viaje
+  const viaja = (p) => {
+    const [z0, z1] = zooms();
+    const k = tela && viva ? suave(parte(p, MERGULHO)) : 0;
+    const abre = tela && viva ? parte(p, ABRE) : 0;
+    const cw = palco.clientWidth, ch = palco.clientHeight;
+    const q = projeta(cena, cw, ch, 1);
+    const larg = Math.min(q[1][0] - q[0][0], q[2][0] - q[3][0]);
+    const alt = Math.min(q[3][1] - q[0][1], q[2][1] - q[1][1]);
+    const zFim = Math.max(cw / larg, ch / alt) * 1.08;
+    const zAntes = z0 + (z1 - z0) * suave(parte(p, [0, MERGULHO[0]]));
+    const z = zAntes * (zFim / zAntes) ** k;
+    // el centro de la tableta viaja en línea recta hasta el centro de la ventana
+    const F = [cena.foco[0] * cw, cena.foco[1] * ch];
+    const C = [(q[0][0] + q[1][0] + q[2][0] + q[3][0]) / 4, (q[0][1] + q[1][1] + q[2][1] + q[3][1]) / 4];
+    const [sx, sy] = cobre(FW, FH, cw, ch);
+    const falta = (i, meio) => {
+      const antes = F[i] + (C[i] - F[i]) * zAntes;
+      return antes + (meio - antes) * k - (F[i] + (C[i] - F[i]) * z);
+    };
+    const mira = [-falta(0, cw / 2) * sx / (cw * z), falta(1, ch / 2) * sy / (ch * z)];
+    cam.zoom = z;
+    tela?.viaja(mira, suave(parte(k, [0.45, 1])), abre);
+    palco.style.setProperty('--orla', (1 - parte(k, [0.1, 0.7])).toFixed(3));
+    const some = viva ? 1 - parte(p, [ABRE[0] - 0.02, ABRE[0] + 0.1]) : 1 - parte(p, [0.8, 0.98]);
+    palco.style.setProperty('--textos', some.toFixed(3));
+    palco.style.setProperty('--fora', viva ? 1 : some.toFixed(3));
+    palco.classList.toggle('dentro', k > 0.25);
+    palco.classList.toggle('abriendo', p > ABRE[0]);
+    palco.classList.toggle('pasado', p > 0.995);
+    aplicaCamera();
   };
   const aplicaCamera = () => {
     palco.style.setProperty('--zoom', cam.zoom.toFixed(4));
@@ -95,7 +135,7 @@ export function iniciaTela({ abreFilme }) {
     tela.pronto.then(() => {
       viva = true;
       raiz.classList.add('tela-viva');
-      aplicaCamera();
+      viaja(viagem?.progress ?? 0);
       if (ativa) tela.liga();
       if (reduzido()) {
         // con movimiento reducido la pantalla ya está encendida, como en la versión sin WebGL
@@ -147,9 +187,15 @@ export function iniciaTela({ abreFilme }) {
       paralaxe: 0, ease: 'none', onUpdate: aplicaCamera,
       scrollTrigger: { trigger: secao, start: 'top bottom', end: 'top top', scrub: true },
     });
-    gsap.fromTo(cam, { zoom: () => zooms()[0] }, {
-      zoom: () => zooms()[1], ease: 'power1.inOut', onUpdate: aplicaCamera,
-      scrollTrigger: { trigger: secao, start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
+    viagem = ScrollTrigger.create({
+      trigger: secao, start: 'top top', end: 'bottom bottom',
+      onUpdate: (st) => viaja(st.progress), onRefresh: (st) => viaja(st.progress),
+    });
+    // la sección siguiente ya espera en su sitio detrás del video: mientras sube, se le descuenta lo que le falta
+    const seguinte = secao.nextElementSibling;
+    gsap.fromTo(seguinte, { y: () => -innerHeight }, {
+      y: 0, ease: 'none', immediateRender: false,
+      scrollTrigger: { trigger: secao, start: () => `bottom bottom+=${innerHeight}`, end: 'bottom bottom', scrub: true, invalidateOnRefresh: true },
     });
   }
   aplicaCamera();
@@ -193,7 +239,7 @@ export function iniciaTela({ abreFilme }) {
     // con el teclado: la página va hasta la escena fija y la etiqueta aparece en el medio de la pantalla
     botao.addEventListener('focus', () => {
       if (!botao.matches(':focus-visible')) return;
-      const meio = secao.offsetTop + (secao.offsetHeight - innerHeight) * 0.6;
+      const meio = secao.offsetTop + (secao.offsetHeight - innerHeight) * 0.15;
       if (lenis) lenis.scrollTo(meio, { immediate: true, force: true });
       else scrollTo(0, meio);
       requestAnimationFrame(() => requestAnimationFrame(() => {

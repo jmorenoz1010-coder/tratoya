@@ -540,10 +540,6 @@ void main() {
     col = col * (1.0 - av.a) + av.rgb * av.a;
   }
   col *= uExposicao;
-  // el grano de película por encima de todo
-  float lum = dot(col, vec3(0.299, 0.587, 0.114));
-  float grao = hash12(floor(css / 1.2) + quadro * vec2(37.0, 17.0));
-  col += (grao - 0.5) * 0.075 * (0.55 + 0.45 * (1.0 - abs(lum - 0.5) * 2.0));
   cor = vec4(col, 1.0);
 }`;
 

@@ -22,12 +22,6 @@
       r.classList.add('js', 'abrindo');
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) r.classList.add('reduzido');
       if (matchMedia('(hover: none)').matches) r.classList.add('toque');
-      // el grano de las letras: filtro SVG en los motores que lo dibujan bien; en WebKit (Safari y todo navegador del
-      // iPhone y del iPad), una máscara de ruido, que es barata y no difumina
-      var ua = navigator.userAgent;
-      var ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-      var webkit = ios || (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Edg|OPR|Android/.test(ua));
-      r.classList.add(webkit ? 'grao-mascara' : 'filtros-on');
       try { history.scrollRestoration = 'manual'; } catch (e) {}
       setTimeout(function () { if (!window.__vivo) r.classList.remove('abrindo'); }, 6000);
     })();
@@ -43,7 +37,6 @@
 </head>
 <body>
   <a class="pular" href="#operacoes">Saltar a las paradas</a>
-  <!-- @secao filtros -->
   <!-- el mar queda fijo detrás de toda la página: el hero y la agencia pasan por encima de él -->
   <div class="mar" aria-hidden="true">
     <img class="mar__foto" src="./img/mar.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async" draggable="false">
@@ -62,7 +55,6 @@
   </main>
   <!-- @secao rodape -->
   <!-- @secao filme -->
-  <div class="grao" aria-hidden="true"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

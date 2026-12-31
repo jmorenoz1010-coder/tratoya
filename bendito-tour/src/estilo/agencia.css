@@ -10,11 +10,17 @@
 /* la pantalla de las rutas: el puente de mando al atardecer, fijo durante una pantalla (el .tela es más alto que ella)
    mientras la cámara entra despacio hacia la pantalla; la película pasa en la pantalla de la tableta de la foto (WebGL).
    Arriba y abajo la foto se apaga en el mar oscuro que está detrás de la página. */
-.tela { position: relative; height: 190svh; }
+.tela { position: relative; height: 460svh; margin-bottom: -100svh; z-index: 2; }
+.reduzido .tela { height: 190svh; margin-bottom: 0; }
+.tela__palco.pasado { visibility: hidden; }
+.tela__palco.abriendo .tela__tela, .tela__palco.abriendo .tela__botao, .tela__palco.abriendo .tela__estudio a { pointer-events: none; }
+.tela__cena { opacity: var(--fora, 1); }
+.tela__estudio, .tela__rotulo, .tela__cena::after { opacity: var(--textos, 1); }
 .tela__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
 .tela__cena {
   position: absolute; inset: 0;
-  -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent); mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+  --borde: rgb(0 0 0 / calc(1 - var(--orla, 1)));
+  -webkit-mask-image: linear-gradient(var(--borde), #000 13%, #000 87%, var(--borde)); mask-image: linear-gradient(var(--borde), #000 13%, #000 87%, var(--borde));
 }
 .tela__foto {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco-x, 50%) var(--foco-y, 50%);
@@ -58,6 +64,9 @@
 /* en táctil la etiqueta queda quieta justo debajo de la pantalla de la foto */
 .toque .tela__botao { translate: calc(var(--tela-x, 50vw) - 50%) calc(var(--tela-y, 70svh) + 4.2svh); clip-path: none; pointer-events: auto; min-height: 44px; display: flex; align-items: center; }
 .toque .tela__tela { cursor: auto; }
+/* con la cámara dentro de la tableta, tocar el video ya lo abre: la etiqueta sobra */
+.toque .tela__palco.dentro .tela__botao { opacity: 0; pointer-events: none; }
+.toque .tela__botao { transition: opacity .25s linear; }
 
 /* la frase del estudio y el pedido, al pie de la escena */
 .tela__estudio { position: absolute; left: var(--margem); right: var(--margem); bottom: calc(var(--margem) + 6px); z-index: 3; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--vao); align-items: end; pointer-events: none; }
@@ -90,7 +99,8 @@
 @media (max-width: 899px) {
   .agencia { padding-top: 22svh; }
   .agencia__texto { font-size: calc(27 * var(--u)); line-height: 1.1; margin-top: calc(30 * var(--u)); }
-  .tela { height: 160svh; }
+  .tela { height: 400svh; }
+  .reduzido .tela { height: 160svh; }
   .tela__estudio { bottom: calc(var(--margem) + 58px); row-gap: 10px; }
   .tela__estudio h2, .tela__estudio p, .tela__estudio a { grid-column: 1 / -1; justify-self: start; }
   .tela__estudio h2 { font-size: calc(32 * var(--u)); }

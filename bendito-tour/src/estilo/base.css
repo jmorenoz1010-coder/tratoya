@@ -64,27 +64,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .corte { display: block; overflow: hidden; padding-block: .14em .06em; margin-block: -.14em -.06em; }
 .corte > span { display: block; will-change: transform; }
 
-/* el grano en las letras (filtros SVG de filtros.html). Lo activa el JS fuera de Safari, donde el filtro pesa y difumina */
-.filtros-on .grao-p { filter: url(#grao-p); }
-.filtros-on .grao-m { filter: url(#grao-m); }
-.filtros-on .grao-g { filter: url(#grao-g); }
-/* en el celular las palabras grandes son más pequeñas: el filtro grande las deformaría demasiado */
-@media (max-width: 899px) { .filtros-on .grao-g { filter: url(#grao-m); } }
-/* en WebKit, la máscara de ruido perfora la tinta con puntitos (el tamaño de la baldosa crece con el texto) */
-.grao-mascara .grao-p, .grao-mascara .grao-m, .grao-mascara .grao-g {
-  -webkit-mask-image: url('/img/grao-mascara.png'); mask-image: url('/img/grao-mascara.png');
-  -webkit-mask-size: 130px 130px; mask-size: 130px 130px;
-}
-.grao-mascara .grao-m { -webkit-mask-size: 160px 160px; mask-size: 160px 160px; }
-.grao-mascara .grao-g { -webkit-mask-size: 210px 210px; mask-size: 210px 210px; }
-
 /* capítulos: la sección queda fija, se sostiene un poco y la siguiente sube encima */
 .capitulo { position: relative; margin-bottom: -100svh; }
 .capitulo::after { content: ''; display: block; height: calc(var(--segura) + 100svh); }
 .capitulo > section { position: sticky; top: min(0px, calc(100svh - var(--alto, 100svh))); }
 
 /* el mar fijo detrás del hero y de la agencia */
-.mar { position: fixed; inset: 0; z-index: 0; height: 100lvh; background: var(--abismo); }
+/* la opacidad casi entera le da capa propia: sin ella Chromium dejaba huecos blancos al subir la primera parada */
+.mar { position: fixed; inset: 0; z-index: 0; height: 100lvh; background: var(--abismo); isolation: isolate; opacity: .999; }
 .mar__foto, .mar__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mar__foto { object-fit: cover; opacity: .9; }
 .mar__gl { opacity: 0; transition: opacity .6s linear; }
@@ -106,20 +93,6 @@ main, .rodape { position: relative; z-index: 1; }
   .cta-fixo { top: auto; bottom: calc(var(--margem) + env(safe-area-inset-bottom, 0px)); right: var(--margem); background: var(--espuma); color: var(--abismo); text-shadow: none; padding: .9em 1.1em; border-radius: 4px; min-height: 44px; display: inline-flex; align-items: center; }
   .cta-fixo::after { display: none; }
 }
-
-/* grano de película por encima de todo: la baldosa cambia de lugar unos 11 cuadros por segundo */
-.grao {
-  position: fixed; inset: -140px; z-index: 85; pointer-events: none;
-  background: url('/img/grao.png') 0 0 / 210px 210px repeat;
-  animation: grao .9s steps(1) infinite; opacity: .3; mix-blend-mode: soft-light;
-}
-@keyframes grao {
-  0% { transform: translate(0, 0); } 10% { transform: translate(-43px, 19px); } 20% { transform: translate(57px, -61px); }
-  30% { transform: translate(-79px, 13px); } 40% { transform: translate(17px, 67px); } 50% { transform: translate(-61px, -37px); }
-  60% { transform: translate(88px, 29px); } 70% { transform: translate(-27px, -83px); } 80% { transform: translate(71px, 53px); }
-  90% { transform: translate(-91px, -19px); }
-}
-.reduzido .grao { animation: none; }
 
 /* la entrada: hasta que el mar forme la palabra, el contenido del hero queda oculto */
 .abrindo .hero__topo, .abrindo .hero__role, .abrindo .hero__num, .abrindo .cta-fixo { visibility: hidden; }

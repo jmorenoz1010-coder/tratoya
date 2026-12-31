@@ -16,8 +16,6 @@ import { iniciaFilme } from './motion/filme.js';
 window.__vivo = true;
 window.scrollTo(0, 0);
 
-// el modo del grano de las letras (filtro SVG o máscara en WebKit) se elige en el script del <head>
-
 iniciaRolagem();
 iniciaHero();
 iniciaCapitulos();
