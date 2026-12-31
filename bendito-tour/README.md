@@ -18,3 +18,9 @@ Imagen hecha con IA: `cockpit/timon*.webp` (el timón con la tableta). Las fotos
 los botes son reales.
 
 Por confirmar: cupo de El Villa y duración del tour del atardecer.
+
+## Publicación
+
+En línea: https://bendito-tour.vercel.app (proyecto `bendito-tour` de Vercel). No se actualiza sola con cada cambio del repositorio:
+hay que publicar de nuevo. Si se conecta el proyecto a este repositorio, el directorio raíz es `bendito-tour`.
+Con un dominio propio, cambiar `og:url` y `og:image` en `index.html`.
