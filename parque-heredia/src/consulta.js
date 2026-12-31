@@ -15,7 +15,7 @@ const AVISOS = {
 };
 
 // las tres lenguas del colegio, en el tablero
-const TABLERO = { admitido: ['¡Bienvenidos!', 'Welcome!', 'Bienvenue !'], inicio: ['¡Hola!', 'Hello!', 'Bonjour !'] };
+const TABLERO = { admitido: ['¡Bienvenido!', 'Welcome!', 'Bienvenue !'], inicio: ['¡Hola!', 'Hello!', 'Bonjour !'] };
 
 export function consulta() {
   const sec = document.querySelector('[data-consulta]');
@@ -144,7 +144,7 @@ function admitido(j) {
   const wa = `Documentos para la matrícula en ${COLEGIO}, ${fecha} de ${CITA.ano}:\n\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
   return `
   <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
-  <h2>¡Bienvenidos a <span class="adhesivo">Parque Heredia</span>!</h2>
+  <h2>¡Bienvenido a la <span class="adhesivo">IE Parque Heredia</span>!</h2>
   <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a) en <b>${esc(j.grado)}</b>.</p>
   <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
