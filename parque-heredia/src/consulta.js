@@ -133,7 +133,7 @@ export function consulta() {
 function admitido(j) {
   const l = papeles(j.nivel, j.siete);
   const c = cita(j.nivel), fecha = c && `${c.semana} ${c.dia} de ${c.mes}`;
-  const wa = `Documentos para la matrícula en ${COLEGIO}.\n${c ? `Cita: ${fecha} de ${c.ano}, ${HORA}` : `${RANGO}, ${HORA} (día por confirmar)`}${LUGAR ? `, ${LUGAR}` : ''}:\n\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
+  const wa = `Documentos para la matrícula en ${COLEGIO}.\n${c ? `Atención para ${j.grado}: ${fecha} de ${c.ano}. ${HORA}, por orden de llegada. Solo se atiende ese día.` : `${RANGO}. ${HORA}, por orden de llegada (día por confirmar)`}${LUGAR ? `\nLugar: ${LUGAR}` : ''}\n\nQué llevar:\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
   return `
   <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
   <h2>¡Bienvenido a la <span class="adhesivo">IE Parque Heredia</span>!</h2>
@@ -141,10 +141,11 @@ function admitido(j) {
   <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
     ${c ? `<p class="cita__hoja" aria-hidden="true"><span>${c.mes}</span><b>${c.dia}</b></p>
-    <div><p>Atención para ${esc(j.grado)}</p><strong>${fecha}</strong><p>${HORA}${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`
+    <div><p>Atención para ${esc(j.grado)}</p><strong>${fecha}</strong><p>${HORA}, por orden de llegada${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`
     : `<p class="cita__hoja" aria-hidden="true"><span>enero</span><b>?</b></p>
-    <div><p>Atención por grados, ${HORA}</p><strong>${RANGO}</strong><p>El día${j.grado ? ` de ${esc(j.grado)}` : ''} está por confirmar${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`}
+    <div><p>Atención por grados</p><strong>${RANGO}</strong><p>El día${j.grado ? ` de ${esc(j.grado)}` : ''} está por confirmar${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`}
   </div>
+  ${c ? `<p class="solo"><b>Solo ese día.</b> A ${esc(j.grado)} se le atiende únicamente el ${fecha}.</p>` : ''}
   <div class="carpeta">
   <div class="lista__topo"><h3>Qué llevar</h3><p data-cuenta aria-live="polite"></p></div>
   <div class="barra" aria-hidden="true"><i data-barra></i></div>
@@ -167,7 +168,7 @@ function calendario(c) {
   const d = c.iso.replaceAll('-', '');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Parque Heredia//Admisiones//ES', 'BEGIN:VEVENT', `UID:matricula-${d}@parque-heredia`,
     `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${d}T140000Z`, `DTEND:${d}T150000Z`, // 9:00 a. m. en Colombia
-    `SUMMARY:Llevar documentos a ${COLEGIO}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Preparar la carpeta de documentos', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    `SUMMARY:Llevar documentos a ${COLEGIO}`, 'DESCRIPTION:Desde las 9:00 a. m.\\, por orden de llegada. Solo se atiende este día.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Preparar la carpeta de documentos', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   a.download = 'matricula-parque-heredia.ics';

@@ -172,6 +172,7 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .cita { display: flex; align-items: center; gap: 18px; margin: 24px 0 16px; padding: 18px; border-radius: 24px; background: radial-gradient(120% 120% at 100% 0, #1c6a47, transparent 70%), #0c3323; color: #fbf6e9; box-shadow: 0 22px 40px -26px rgb(8 36 26 / .8); }
 .cita p { font-size: 15px; color: #c3d5ca; }
 .cita strong { display: block; margin: 1px 0; font-size: clamp(16px, 5vw, 23px); white-space: nowrap; line-height: 1.25; font-weight: 600; }
+.solo { margin: 0 0 16px; padding: 13px 18px; border-radius: 18px; background: #fff0a8; color: #3d3000; font-size: 16px; }
 .cita__hoja { flex: none; width: 78px; border-radius: 16px; overflow: hidden; background: #fffdf7; text-align: center; rotate: -4deg; box-shadow: 0 8px 18px rgb(0 0 0 / .3); }
 .cita__hoja span { display: block; padding: 3px 0 4px; background: #d8202b; color: #fff; font-size: 14px; font-weight: 600; }
 .cita__hoja b { display: block; padding: 7px 0 8px; color: var(--tinta); font: 900 44px/1 var(--f-titulo); font-stretch: 80%; }

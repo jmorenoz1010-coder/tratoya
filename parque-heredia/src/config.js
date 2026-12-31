@@ -1,11 +1,11 @@
 // Lo que cambia de un año a otro. Lo que todavía no confirma el colegio queda en null y se muestra como "por confirmar".
-export const HORA = '9:00\u00a0a.\u00a0m.';
+export const HORA = 'Desde las 9:00\u00a0a.\u00a0m.';
 export const LUGAR = null; // p. ej. 'Carrera 00 # 00-00, Parque Heredia'
 export const COLEGIO = 'Institución Educativa Parque Heredia';
 
 // Qué grados se atienden cada día (0 prejardín, 1 jardín, 2 transición, 3 primero ... 13 once).
 // Mientras DIAS_CONFIRMADOS sea false, las familias ven el rango de fechas y "por confirmar".
-export const DIAS_CONFIRMADOS = false;
+export const DIAS_CONFIRMADOS = true;
 export const DIAS = [
   ['2027-01-12', [0, 1, 2, 3]],
   ['2027-01-13', [4, 5]],
