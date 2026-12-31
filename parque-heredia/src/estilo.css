@@ -3,7 +3,7 @@
 
 :root {
   --tinta: #14231b; --tinta-2: #55645b; --linea: #cfd8d1; --suave: #f4f7f4;
-  --verde: #12803f; --verde-2: #0d6632; --amarillo: #ffc91f; --rojo: #b3261e;
+  --verde: #12803f; --verde-2: #0d6632; --amarillo: #ffd60a; --rojo: #b3261e;
   --papel: #fffdf7; --f-titulo: 'Anybody Variable', 'Arial Narrow', sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -50,23 +50,23 @@ a { color: var(--verde); }
   .viajando .escena { transform: scale(var(--acerca, 1)); transition: transform .8s cubic-bezier(.4, 0, .3, 1); }
 }
 
-/* ---------- el botón de deslizar: los colores de la fachada ---------- */
+/* ---------- el botón de deslizar: la bandera de Cartagena (verde, amarillo y rojo) ---------- */
 .desliza .scb {
-  --scb-track: #0f3323; --scb-track-hi: #1d4c37; --scb-track-lo: #08241a; --scb-text: #c3d5ca;
-  --scb-a: #dc2a1f; --scb-b: #ff8a1c; --scb-c: #ffd02e; --scb-ink: #35120a; --scb-glow: rgb(255 176 32 / .6); --scb-ring: #f08c1a;
-  --scb-bubble: #fff0bd; --scb-bubble-ink: #7a3300; --scb-err: #8c1d17; --scb-err-ink: #fff;
+  --scb-track: #0a4a2a; --scb-track-hi: #12683c; --scb-track-lo: #06341d; --scb-text: #d5e8db;
+  --scb-a: #ffd100; --scb-b: #ffd91f; --scb-c: #ffe45c; --scb-ink: #c8101e; --scb-glow: rgb(255 214 10 / .5); --scb-ring: #0b8a43;
+  --scb-bubble: #fff; --scb-bubble-ink: #0a4a2a; --scb-err: #c8101e; --scb-err-ink: #fff;
   font-family: 'Lexend Variable', system-ui, sans-serif;
 }
 /* mientras llega el botón, su silueta: nada salta de lugar */
-.desliza__antes { display: grid; place-items: center; height: 74px; padding-left: 60px; border-radius: 999px; background: #0f3323; color: #c3d5ca; font-size: 19px; font-weight: 500; text-decoration: none; }
+.desliza__antes { display: grid; place-items: center; height: 74px; padding-left: 60px; border-radius: 999px; background: #0a4a2a; color: #d5e8db; font-size: 19px; font-weight: 500; text-decoration: none; }
 
 /* ---------- consulta: el formulario y, al lado, el cuadro ---------- */
 html:not(.en-consulta) .consulta { display: none; }
 .en-consulta .portada { display: none; }
 .consulta { position: relative; isolation: isolate; min-height: 100svh; display: grid; padding: 14px; background: var(--papel); }
-/* el cuaderno cuadriculado y tres luces muy suaves con los colores del colegio */
+/* el cuaderno cuadriculado y unas luces muy suaves, verde y amarilla */
 .consulta::before { content: ''; position: absolute; inset: 0; z-index: -1; background:
-  radial-gradient(46vmax 40vmax at 0 100%, rgb(255 201 31 / .2), transparent 70%), radial-gradient(40vmax 34vmax at 0 0, rgb(31 164 85 / .11), transparent 70%), radial-gradient(38vmax 34vmax at 58% 105%, rgb(232 54 44 / .1), transparent 70%); }
+  radial-gradient(46vmax 40vmax at 0 100%, rgb(255 221 40 / .2), transparent 70%), radial-gradient(40vmax 34vmax at 0 0, rgb(31 164 85 / .11), transparent 70%), radial-gradient(38vmax 34vmax at 58% 105%, rgb(11 138 67 / .1), transparent 70%); }
 .consulta::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(#e6e9df 1px, transparent 1px) 0 0 / 34px 34px, linear-gradient(90deg, #e6e9df 1px, transparent 1px) 0 0 / 34px 34px; mask-image: linear-gradient(100deg, #000, transparent 75%); }
 .columna { display: flex; flex-direction: column; min-width: 0; }
 .marca { display: inline-flex; align-items: center; align-self: flex-start; gap: 10px; min-height: 44px; color: var(--tinta); font-size: 16px; font-weight: 600; text-decoration: none; }
@@ -81,7 +81,7 @@ html:not(.en-consulta) .consulta { display: none; }
 h2 { font-size: clamp(27px, 7.9vw, 40px); line-height: 1.2; font-weight: 300; letter-spacing: -.045em; }
 .adhesivo {
   position: relative; display: inline-block; padding: .1em .42em .08em; border-radius: 999px; background: var(--amarillo); rotate: -2.5deg; white-space: nowrap;
-  font-family: var(--f-titulo); font-weight: 900; font-stretch: 78%; font-size: .94em; line-height: 1; letter-spacing: 0; text-transform: uppercase; box-shadow: 0 .09em 0 #d99a00;
+  font-family: var(--f-titulo); font-weight: 900; font-stretch: 78%; font-size: .94em; line-height: 1; letter-spacing: 0; text-transform: uppercase; box-shadow: 0 .09em 0 #0b8a43;
 }
 .adhesivo::after { content: ''; position: absolute; inset: .1em; border: 1.5px dashed rgb(20 35 27 / .42); border-radius: inherit; }
 .intro { margin-top: 12px; font-size: 18px; color: var(--tinta-2); }
@@ -117,7 +117,7 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .cuadro__saludo { position: absolute; font-family: var(--f-titulo); font-weight: 900; font-stretch: 74%; text-transform: uppercase; line-height: .94; }
 .cuadro__saludo span { display: block; animation: entra .6s ease-out both .35s; }
 .cuadro__saludo span:nth-child(2) { color: var(--amarillo); animation-delay: .47s; }
-.cuadro__saludo span:nth-child(3) { color: #ff8478; animation-delay: .59s; }
+.cuadro__saludo span:nth-child(3) { width: fit-content; margin: .07em 0 0 -.1em; padding: .05em .14em .02em; border-radius: .16em; background: #d8202b; color: #fff; animation-delay: .59s; }
 .util { --p: 1; position: absolute; height: auto; user-select: none; filter: drop-shadow(0 16px 16px rgb(4 18 12 / .38)); translate: calc(var(--mx, 0) * var(--p) * 26px) calc(var(--my, 0) * var(--p) * 26px); transition: translate .5s cubic-bezier(.2, .8, .3, 1); animation: llega .7s cubic-bezier(.34, 1.5, .64, 1) var(--d, .3s) both, flota var(--t, 7s) ease-in-out 1.2s infinite alternate; }
 @keyframes llega { from { opacity: 0; scale: .6; } }
 @keyframes flota { from { transform: translateY(0) rotate(var(--g, 0deg)); } to { transform: translateY(-9px) rotate(calc(var(--g, 0deg) + 3deg)); } }
@@ -175,14 +175,14 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .cita p { font-size: 15px; color: #c3d5ca; }
 .cita strong { display: block; margin: 1px 0; font-size: clamp(19px, 5.4vw, 23px); white-space: nowrap; line-height: 1.25; font-weight: 600; }
 .cita__hoja { flex: none; width: 78px; border-radius: 16px; overflow: hidden; background: #fffdf7; text-align: center; rotate: -4deg; box-shadow: 0 8px 18px rgb(0 0 0 / .3); }
-.cita__hoja span { display: block; padding: 3px 0 4px; background: #e8362c; color: #fff; font-size: 14px; font-weight: 600; }
+.cita__hoja span { display: block; padding: 3px 0 4px; background: #d8202b; color: #fff; font-size: 14px; font-weight: 600; }
 .cita__hoja b { display: block; padding: 7px 0 8px; color: var(--tinta); font: 900 44px/1 var(--f-titulo); font-stretch: 80%; }
 .carpeta { margin-bottom: 18px; padding: 20px 20px 8px; border-radius: 24px; background: rgb(255 255 255 / .9); box-shadow: 0 0 0 1px #e1e7de, 0 24px 44px -34px rgb(20 35 27 / .5); }
 .lista__topo { display: flex; align-items: baseline; justify-content: space-between; }
 h3 { font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
 .lista__topo p { color: var(--verde); font-weight: 600; font-size: 16px; }
 .barra { height: 8px; margin: 12px 0 6px; border-radius: 9px; background: #e8ede5; overflow: hidden; }
-.barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #e8362c, #ffc91f 55%, #1fa455); transform-origin: 0 50%; transition: scale .5s cubic-bezier(.25, 1, .5, 1); }
+.barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #d8202b 33.3%, #ffd60a 0 66.6%, #0b8a43 0); transform-origin: 0 50%; transition: scale .5s cubic-bezier(.25, 1, .5, 1); }
 .lista li + li { border-top: 1px solid #e8ede5; }
 .lista label { display: flex; align-items: center; gap: 14px; min-height: 62px; padding: 11px 0; cursor: pointer; }
 .lista input { flex: none; display: grid; place-content: center; width: 30px; height: 30px; margin: 0; border: 2px solid #aebbb1; border-radius: 10px; background: #fff; appearance: none; transition: background-color .15s, border-color .15s; }

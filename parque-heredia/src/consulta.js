@@ -191,7 +191,7 @@ function papelillos() {
   const azar = (a, b) => a + Math.random() * (b - a);
   for (let i = 0; i < 48; i++) {
     const p = document.createElement('i');
-    p.style.cssText = `left:${azar(0, 100)}%;background:${['#e8362c', '#ffc91f', '#1fa455'][i % 3]}`;
+    p.style.cssText = `left:${azar(0, 100)}%;background:${['#d8202b', '#ffd60a', '#0b8a43'][i % 3]}`;
     caja.append(p);
     p.animate([{ transform: `translateY(-30px) rotate(${azar(0, 360)}deg)` }, { transform: `translate(${azar(-120, 120)}px, ${innerHeight + 40}px) rotate(${azar(400, 1000)}deg) rotateX(540deg)` }],
       { duration: azar(2000, 3600), delay: azar(0, 600), easing: 'cubic-bezier(.3, .2, .7, 1)', fill: 'both' });
