@@ -1,11 +1,15 @@
 // La portada. Muestra el primer cuadro del video como imagen (liviana, pinta de una vez) y trae el video en segundo plano.
 // Al deslizar el botón se reproduce desde ese mismo cuadro, termina en blanco y el blanco es el fondo de la consulta.
-// Si el video no arranca a tiempo, se salta: nadie se queda sin consultar por una conexión lenta.
+// Si todavía no ha bajado, el botón espera girando; solo tras una espera larga se salta, para que nadie quede sin consultar.
 import ancho from './media/entrada.mp4';
 import alto from './media/entrada-movil.mp4';
+import paseoAncho from './media/paseo.webp';
+import paseoAlto from './media/paseo-movil.webp';
 import { boton as montaBoton } from './boton.jsx';
 
-const ESPERA = 1800; // ms sin avanzar antes de pasar al formulario
+const PACIENCIA = 20000; // ms que se espera la descarga antes de pasar al formulario
+const ATASCO = 3000; // ms con el video detenido antes de rendirse
+const DURA = 3.2;    // s del paseo
 const COLA = 0.5;    // s finales del video que se funden con el blanco (igual que la transición de .blanco)
 
 export function portada({ alLlegar, adelanta }) {
@@ -14,35 +18,80 @@ export function portada({ alLlegar, adelanta }) {
   const video = sec.querySelector('video'), saltar = sec.querySelector('[data-saltar]');
   const reducido = matchMedia('(prefers-reduced-motion: reduce)');
   const vertical = matchMedia('(max-aspect-ratio: 4/5)');
-  let viaje = null, bajada = null;
+  const pie = sec.querySelector('.portada__pie'), textoPie = pie.textContent;
+  let viaje = null, listo = null, paseo = null, lista = false;
 
-  // se baja completo, porque el iPhone ignora preload; con ahorro de datos solo se pide al tocar el botón
-  function trae() {
-    if (bajada || video.src || reducido.matches || navigator.connection?.saveData || raiz.classList.contains('en-consulta')) { if (!bajada) adelanta(); return; }
-    const url = vertical.matches ? alto : ancho, corte = new AbortController();
-    bajada = corte;
-    fetch(url, { signal: corte.signal })
-      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
-      .then((b) => { if (!viaje) { video.src = URL.createObjectURL(b); video.preload = 'auto'; video.load(); } })
-      .catch(() => {})
-      .finally(() => { bajada = null; adelanta(); });
+  async function baja(url) {
+    for (let intento = 0; ; intento++) {
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(PACIENCIA) });
+        if (!r.ok) throw new Error(String(r.status));
+        return URL.createObjectURL(await r.blob());
+      } catch (e) { if (intento) throw e; } // un segundo intento por si la señal se cayó un momento
+    }
   }
-  if (document.readyState === 'complete') trae(); else addEventListener('load', trae, { once: true });
 
+  /**
+   * Una sola descarga, la misma para la espera y para el paseo. Se baja completo, porque el iPhone ignora preload.
+   * Con ahorro de batería, el iPhone no deja reproducir videos después de un arrastre: se comprueba aquí, antes de que
+   * la persona llegue al botón, y en ese caso se trae el mismo paseo como imagen animada, que siempre se mueve.
+   */
+  function prepara() {
+    listo ??= (async () => {
+      const v = vertical.matches;
+      video.src = await baja(v ? alto : ancho);
+      video.load();
+      try { await video.play(); video.pause(); video.currentTime = 0; } catch { paseo = await baja(v ? paseoAlto : paseoAncho); }
+      lista = true;
+    })().catch((e) => { listo = null; throw e; });
+    return listo;
+  }
+  function trae() {
+    if (reducido.matches || navigator.connection?.saveData || raiz.classList.contains('en-consulta')) { adelanta(); return; }
+    prepara().catch(() => {}).finally(adelanta);
+  }
+  // apenas se ve la portada, sin esperar a nada más
+  const imagen = escena.querySelector('img');
+  if (imagen.complete) trae(); else for (const ev of ['load', 'error']) imagen.addEventListener(ev, trae, { once: true });
+
+  /** al completar el botón. Si el paseo todavía viene en camino, devuelve la espera y el botón muestra el arco girando */
   function sale() {
     if (viaje) return;
     if (reducido.matches) { llega(); return; }
-    adelanta();
-    viaje = { t: -1, vivo: performance.now() };
+    const este = viaje = {};
+    if (lista) { arranca(este); return; }
+    saltar.hidden = false;
+    pie.textContent = 'Abriendo la puerta…';
+    return Promise.race([prepara(), new Promise((_, no) => setTimeout(no, PACIENCIA))])
+      .then(() => { if (viaje === este) arranca(este); }, () => { if (viaje === este) llega(); });
+  }
+
+  function arranca(este) {
     // en el celular la imagen no llena el alto: al arrancar, la cámara se acerca hasta llenarlo
     escena.style.setProperty('--acerca', Math.max(1, sec.clientHeight / escena.offsetHeight).toFixed(4));
     raiz.classList.add('viajando');
     saltar.hidden = false;
     saltar.focus({ preventScroll: true });
-    if (!video.src) { bajada?.abort(); video.src = vertical.matches ? alto : ancho; }
-    // play() va dentro del toque: en modo de bajo consumo el iPhone no lo permite después
-    video.play().catch(() => setTimeout(() => { if (viaje && video.paused) blanquea(); }, 150));
-    viaje.cuadro = requestAnimationFrame(sigue);
+    este.t = -1; este.vivo = performance.now();
+    if (paseo) { anima(este); return; }
+    video.play().then(() => { if (viaje === este) este.cuadro = requestAnimationFrame(sigue); }, async () => {
+      // se podía al abrir la página, pero ya no
+      try { paseo = await baja(vertical.matches ? paseoAlto : paseoAncho); } catch { /* sin señal */ }
+      if (viaje === este) { if (paseo) anima(este); else blanquea(); }
+    });
+  }
+
+  function anima(este) {
+    const img = new Image();
+    img.className = 'paseo'; img.alt = '';
+    este.img = img;
+    img.onload = () => {
+      if (viaje !== este) return;
+      video.after(img);
+      este.fin0 = setTimeout(() => { if (viaje === este) blanquea(); }, (DURA - COLA) * 1000);
+    };
+    img.onerror = () => { if (viaje === este) blanquea(); };
+    img.src = `${paseo}#${Date.now()}`; // cada viaje empieza desde el primer cuadro
   }
 
   function sigue(ahora) {
@@ -50,7 +99,7 @@ export function portada({ alLlegar, adelanta }) {
     if (video.currentTime !== viaje.t) { viaje.t = video.currentTime; viaje.vivo = ahora; }
     if (video.currentTime > 0) sec.classList.add('en-marcha');
     const queda = (video.duration || Infinity) - video.currentTime;
-    if (video.ended || queda <= COLA || ahora - viaje.vivo > ESPERA) blanquea();
+    if (video.ended || queda <= COLA || ahora - viaje.vivo > ATASCO) blanquea();
     else viaje.cuadro = requestAnimationFrame(sigue);
   }
 
@@ -60,9 +109,13 @@ export function portada({ alLlegar, adelanta }) {
     viaje.fin = setTimeout(llega, COLA * 1000);
   }
 
-  function llega() {
-    if (viaje) { cancelAnimationFrame(viaje.cuadro); clearTimeout(viaje.fin); }
+  function termina() {
+    if (viaje) { cancelAnimationFrame(viaje.cuadro); clearTimeout(viaje.fin); clearTimeout(viaje.fin0); }
     viaje = null;
+  }
+
+  function llega() {
+    termina();
     if (location.hash !== '#consulta') history.pushState(null, '', '#consulta');
     muestra();
   }
@@ -74,6 +127,8 @@ export function portada({ alLlegar, adelanta }) {
     raiz.classList.remove('viajando');
     sec.classList.remove('en-marcha', 'en-blanco');
     saltar.hidden = true;
+    pie.textContent = textoPie;
+    sec.querySelector('.paseo')?.remove();
     video.pause();
     if (video.readyState) video.currentTime = 0;
     scrollTo(0, 0);
@@ -83,8 +138,6 @@ export function portada({ alLlegar, adelanta }) {
   const boton = montaBoton(sec.querySelector('[data-consultar]'), {
     label: 'Desliza y consulta', confirmedLabel: '¡Adelante!', hint: 'Arrastra hasta el final o presiona Enter para consultar el resultado.', onConfirm: sale, toques: 2,
   });
-  // por si el navegador no toma el arrastre como un toque: se reintenta cuando el dedo se levanta
-  addEventListener('touchend', () => { if (viaje && video.paused && !video.ended) video.play().catch(() => {}); }, { passive: true });
   saltar.addEventListener('click', llega);
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && viaje) llega(); });
   document.querySelector('[data-inicio]').addEventListener('click', (e) => {
@@ -93,7 +146,7 @@ export function portada({ alLlegar, adelanta }) {
     muestra();
   });
   addEventListener('popstate', () => {
-    if (viaje) { cancelAnimationFrame(viaje.cuadro); clearTimeout(viaje.fin); viaje = null; }
+    termina();
     muestra();
   });
 }

@@ -156,7 +156,7 @@ function admitido(j) {
   <div class="barra" aria-hidden="true"><i data-barra></i></div>
   <ul class="lista">${l.map(([a, b]) => `<li><label><input type="checkbox"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></label></li>`).join('')}</ul>
   </div>
-  <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviar lista por WhatsApp</a>
+  <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviarme esta lista a WhatsApp</a>
   <div class="acciones"><button class="enlace" type="button" data-calendario>Guardar la fecha</button><button class="enlace" type="button" data-imprime>Imprimir</button></div>`;
 }
 
