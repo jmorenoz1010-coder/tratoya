@@ -110,10 +110,16 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .cuadro { --mx: 0; --my: 0; position: relative; container-type: size; border-radius: 28px; color: #fbf6e9; }
 .cuadro__fondo { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; background: radial-gradient(90% 70% at 70% 20%, #1c6a47, transparent 75%), #0c3323; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 30px 60px -34px rgb(8 36 26 / .7); }
 .cuadro__fondo::before { content: ''; position: absolute; inset: 0; background: url('./media/lousa.webp') 50% / cover; mix-blend-mode: screen; opacity: .85; }
-.cuadro__saludo { position: absolute; font-family: var(--f-titulo); font-weight: 900; font-stretch: 74%; text-transform: uppercase; line-height: .94; }
-.cuadro__saludo span { display: block; animation: entra .6s ease-out both .35s; }
-.cuadro__saludo span:nth-child(2) { color: var(--amarillo); animation-delay: .47s; }
-.cuadro__saludo span:nth-child(3) { width: fit-content; margin: .07em 0 0 -.1em; padding: .05em .14em .02em; border-radius: .16em; background: #d8202b; color: #fff; animation-delay: .59s; }
+/* tablero de aeropuerto: --w es el ancho de cada casilla */
+.cuadro__saludo { position: absolute; display: grid; gap: calc(var(--w) * .16); padding: calc(var(--w) * .2); border-radius: calc(var(--w) * .34); background: #06150e; box-shadow: 0 14px 30px -12px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .1); }
+.fila { display: flex; gap: calc(var(--w) * .07); --letra: #fffdf7; --tapa: #1d3a2c; --tapa-2: #17301f; }
+.fila:nth-child(2) { --letra: #ffd60a; }
+.fila:nth-child(3) { --letra: #fff; --tapa: #d8202b; --tapa-2: #c01a25; }
+.fila i { position: relative; width: var(--w); height: calc(var(--w) * 1.5); font: 900 calc(var(--w) * 1.22)/calc(var(--w) * 1.54) var(--f-titulo); font-stretch: 62%; color: var(--letra); perspective: calc(var(--w) * 5); }
+.fila b { position: absolute; inset: 0 0 50%; overflow: hidden; border-radius: calc(var(--w) * .12) calc(var(--w) * .12) 0 0; background: var(--tapa); backface-visibility: hidden; transform-origin: 50% 100%; }
+.fila :is(.baja, .llega) { inset: 50% 0 0; border-radius: 0 0 calc(var(--w) * .12) calc(var(--w) * .12); background: var(--tapa-2); transform-origin: 50% 0; box-shadow: inset 0 max(1px, var(--w) * .035) #06150e; }
+.fila u { position: absolute; inset: 0 0 auto; height: calc(var(--w) * 1.5); text-align: center; text-decoration: none; white-space: pre; }
+.fila :is(.baja, .llega) u { top: calc(var(--w) * -.75); }
 .util { --p: 1; position: absolute; height: auto; user-select: none; filter: drop-shadow(0 16px 16px rgb(4 18 12 / .38)); translate: calc(var(--mx, 0) * var(--p) * 26px) calc(var(--my, 0) * var(--p) * 26px); transition: translate .5s cubic-bezier(.2, .8, .3, 1); animation: llega .7s cubic-bezier(.34, 1.5, .64, 1) var(--d, .3s) both, flota var(--t, 7s) ease-in-out 1.2s infinite alternate; }
 @keyframes llega { from { opacity: 0; scale: .6; } }
 @keyframes flota { from { transform: translateY(0) rotate(var(--g, 0deg)); } to { transform: translateY(-9px) rotate(calc(var(--g, 0deg) + 3deg)); } }
@@ -124,11 +130,9 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 @media (max-width: 899px) {
   .consulta { grid-template-rows: auto 1fr; }
   .cuadro { order: -1; height: clamp(136px, 22svh, 190px); margin-bottom: 14px; }
-  .cuadro__saludo { left: 20px; top: 50%; translate: 0 -50%; font-size: min(28cqh, 13cqw); }
-  [data-estado='admitido'] .cuadro__saludo { font-size: min(25cqh, 9.3cqw); }
-  .util--morral { height: 104cqh; width: auto; right: 5cqw; bottom: -9cqh; }
-  .util--avion { width: 21cqw; right: 33cqw; top: 6cqh; }
-  .util--libros, .util--lupa, .util--crayon, .vidrios, [data-estado='admitido'] .util--avion { display: none; }
+  .cuadro__saludo { --w: min(4.75cqw, 15.5cqh); left: 14px; top: 50%; translate: 0 -50%; }
+  .util--morral { height: 104cqh; width: auto; right: 3cqw; bottom: -9cqh; }
+  .util--libros, .util--lupa, .util--crayon, .vidrios, .util--avion { display: none; }
   .columna { padding: 0 8px; }
   .marca { display: none; }
   [data-estado='no_admitido'] .cuadro { display: none; }
@@ -143,10 +147,8 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
   h2 { font-size: 48px; }
   .intro { font-size: 19px; }
   .cuadro { position: sticky; top: 16px; height: calc(100svh - 32px); min-height: 560px; border-radius: 32px; }
-  .cuadro__saludo { left: 7cqw; top: 7cqh; font-size: min(19cqw, 14.5cqh); }
-  [data-estado='admitido'] .cuadro__saludo { font-size: min(15cqw, 13cqh); }
-  .util--avion { width: 30cqw; right: 3cqw; top: 5cqh; }
-  [data-estado='admitido'] .util--avion { width: 21cqw; top: 20cqh; }
+  .cuadro__saludo { --w: min(6.6cqw, 7.4cqh); left: 50%; top: 5cqh; translate: -50% 0; }
+  .util--avion { width: 22cqw; right: 4cqw; top: 41cqh; }
   .util--crayon { width: 118px; right: 6px; top: 26px; --g: 6deg; }
   .util--morral { height: 41cqh; width: auto; left: 35cqw; bottom: 13cqh; }
   .util--libros { height: 31cqh; width: auto; left: 4cqw; bottom: 15cqh; }
@@ -169,7 +171,7 @@ form .desliza { --scb-h: 68px; margin-top: 28px; }
 .sereno + .texto { margin-top: 20px; }
 .cita { display: flex; align-items: center; gap: 18px; margin: 24px 0 16px; padding: 18px; border-radius: 24px; background: radial-gradient(120% 120% at 100% 0, #1c6a47, transparent 70%), #0c3323; color: #fbf6e9; box-shadow: 0 22px 40px -26px rgb(8 36 26 / .8); }
 .cita p { font-size: 15px; color: #c3d5ca; }
-.cita strong { display: block; margin: 1px 0; font-size: clamp(19px, 5.4vw, 23px); white-space: nowrap; line-height: 1.25; font-weight: 600; }
+.cita strong { display: block; margin: 1px 0; font-size: clamp(16px, 5vw, 23px); white-space: nowrap; line-height: 1.25; font-weight: 600; }
 .cita__hoja { flex: none; width: 78px; border-radius: 16px; overflow: hidden; background: #fffdf7; text-align: center; rotate: -4deg; box-shadow: 0 8px 18px rgb(0 0 0 / .3); }
 .cita__hoja span { display: block; padding: 3px 0 4px; background: #d8202b; color: #fff; font-size: 14px; font-weight: 600; }
 .cita__hoja b { display: block; padding: 7px 0 8px; color: var(--tinta); font: 900 44px/1 var(--f-titulo); font-stretch: 80%; }

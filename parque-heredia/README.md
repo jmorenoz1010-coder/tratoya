@@ -15,14 +15,15 @@ Consulta de admisión. Vite sin framework + Supabase (proyecto `parque-heredia-a
 - **La portada:** `src/portada.js`. Muestra el primer cuadro del video como imagen; el botón reproduce el video (`src/media`, ya acelerado 1,6×) y termina en la consulta.
 - **El botón de deslizar:** `src/components/ui/slide-confirm-button.tsx`, sin modificar. Lo ejecuta Preact (alias en `vite.config.js`); se monta en `src/boton.jsx` y sus colores están en `src/estilo.css`.
 - **La lista de documentos** se arma por curso y edad en `src/papeles.js`.
-- **Fecha, hora y lugar de la cita:** `src/config.js`.
+- **Días de atención por grado, hora y lugar:** `src/config.js`. Con `DIAS_CONFIRMADOS = false` las familias solo ven el rango.
+- **El tablero de aeropuerto:** `src/tablero.js`.
 
 ## El listado
 - Se carga en `/cargar` con la clave de carga (`cargar.html`, `src/cargar.js`, `src/listado.js`). El Excel se lee en el navegador; cada carga reemplaza todo el listado.
 - Las tablas están en el esquema `admisiones`, que la API no publica. Desde afuera solo existen `consulta_admision` y `carga_listado`.
 - Para cambiar la clave: `update admisiones.ajustes set clave_sha256 = encode(sha256('clave nueva'::bytea), 'hex');` (que sea larga y al azar).
 - Freno: en 15 minutos, 30 intentos fallidos por conexión y 10 por documento.
-- La fecha con la que se calculan los 7 años está en `consulta_admision`; si cambia `CITA`, cámbiala también allá.
+- La fecha con la que se calculan los 7 años está en `consulta_admision`; si cambian los días, cámbiala también allá.
 
 ## Pendiente
 1. Hora y lugar de la cita (`src/config.js`).

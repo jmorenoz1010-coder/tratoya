@@ -3,7 +3,8 @@ import { boton } from './boton.jsx';
 import { papeles } from './papeles.js';
 import { llama } from './base.js';
 import { GRADOS } from './listado.js';
-import { CITA, HORA, LUGAR, COLEGIO } from './config.js';
+import { tablero as montaTablero } from './tablero.js';
+import { cita, RANGO, HORA, LUGAR, COLEGIO } from './config.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -66,7 +67,8 @@ export function consulta() {
   });
   form.addEventListener('submit', (e) => { e.preventDefault(); document.activeElement?.blur(); deslizador.confirma(); });
 
-  const escribe = (palabras) => { tablero.innerHTML = palabras.map((p) => `<span>${p}</span>`).join(''); };
+  const escribe = montaTablero(tablero);
+  if (location.hash === '#consulta') escribe(TABLERO.inicio);
 
   function cambia(aResultado) {
     vista.hidden = aResultado; hoja.hidden = !aResultado;
@@ -113,12 +115,13 @@ export function consulta() {
       try { localStorage.setItem(clave, JSON.stringify(cajas.flatMap((c, i) => (c.checked ? [i] : [])))); } catch { /* igual */ }
     });
     hoja.querySelector('[data-imprime]').addEventListener('click', () => print());
-    hoja.querySelector('[data-calendario]').addEventListener('click', calendario);
+    hoja.querySelector('[data-calendario]')?.addEventListener('click', () => calendario(cita(j.nivel)));
   }
 
   return {
     /** al llegar del video: con teclado físico, listo para escribir; en el celular, sin abrir el teclado de golpe */
     entra() {
+      if (!sec.dataset.estado) escribe(TABLERO.inicio);
       if (vista.hidden) hoja.focus({ preventScroll: true });
       else if (matchMedia('(hover: none)').matches) sec.querySelector('[data-titulo]').focus({ preventScroll: true });
       else documento.focus({ preventScroll: true });
@@ -129,16 +132,18 @@ export function consulta() {
 // --- las tres hojas de resultado ---
 function admitido(j) {
   const l = papeles(j.nivel, j.siete);
-  const fecha = `${CITA.semana} ${CITA.dia} de ${CITA.mes}`;
-  const wa = `Documentos para la matrícula en ${COLEGIO}, ${fecha} de ${CITA.ano}:\n\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
+  const c = cita(j.nivel), fecha = c && `${c.semana} ${c.dia} de ${c.mes}`;
+  const wa = `Documentos para la matrícula en ${COLEGIO}.\n${c ? `Cita: ${fecha} de ${c.ano}, ${HORA}` : `${RANGO}, ${HORA} (día por confirmar)`}${LUGAR ? `, ${LUGAR}` : ''}:\n\n${l.map(([a, b]) => `▢ ${a}${b ? ` (${b.toLowerCase()})` : ''}`).join('\n')}`;
   return `
   <p class="sello"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 12.6 9.9 17 18.6 7.6"/></svg>Tiene cupo</p>
   <h2>¡Bienvenido a la <span class="adhesivo">IE Parque Heredia</span>!</h2>
   <p class="intro"><b>${esc(j.nombre)}</b> fue admitido(a)${j.grado ? ` en <b>${esc(j.grado)}</b>` : ''}.${j.varios ? ' Aparece en más de un curso: el colegio confirma cuál el día de la cita.' : ''}</p>
   <p class="texto">Es el primer colegio público trilingüe de Cartagena: aquí se aprende en español, inglés y francés.</p>
   <div class="cita">
-    <p class="cita__hoja" aria-hidden="true"><span>${CITA.mes}</span><b>${CITA.dia}</b></p>
-    <div><p>Preséntense con los documentos el</p><strong>${fecha}</strong><p>${HORA ? esc(HORA) : 'Hora por confirmar'}${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>
+    ${c ? `<p class="cita__hoja" aria-hidden="true"><span>${c.mes}</span><b>${c.dia}</b></p>
+    <div><p>Atención para ${esc(j.grado)}</p><strong>${fecha}</strong><p>${HORA}${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`
+    : `<p class="cita__hoja" aria-hidden="true"><span>enero</span><b>?</b></p>
+    <div><p>Atención por grados, ${HORA}</p><strong>${RANGO}</strong><p>El día${j.grado ? ` de ${esc(j.grado)}` : ''} está por confirmar${LUGAR ? ` · ${esc(LUGAR)}` : ''}</p></div>`}
   </div>
   <div class="carpeta">
   <div class="lista__topo"><h3>Qué llevar</h3><p data-cuenta aria-live="polite"></p></div>
@@ -146,7 +151,7 @@ function admitido(j) {
   <ul class="lista">${l.map(([a, b]) => `<li><label><input type="checkbox"><span><b>${a}</b>${b ? `<small>${b}</small>` : ''}</span></label></li>`).join('')}</ul>
   </div>
   <a class="boton" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener">Enviarme esta lista a WhatsApp</a>
-  <div class="acciones"><button class="enlace" type="button" data-calendario>Guardar la fecha</button><button class="enlace" type="button" data-imprime>Imprimir</button></div>`;
+  <div class="acciones">${c ? '<button class="enlace" type="button" data-calendario>Guardar la fecha</button>' : ''}<button class="enlace" type="button" data-imprime>Imprimir</button></div>`;
 }
 
 const noAdmitido = (j) => `
@@ -158,11 +163,10 @@ const revision = (j) => `
   <h2 class="sereno">La solicitud de ${esc(j.nombre)} está en revisión.</h2>
   <p class="texto">Acérquense al colegio con el documento del estudiante para confirmar su cupo y su curso.</p>`;
 
-function calendario() {
-  const d = CITA.iso.replaceAll('-', '');
-  const fin = `${d.slice(0, 6)}${String(+CITA.dia + 1).padStart(2, '0')}`;
+function calendario(c) {
+  const d = c.iso.replaceAll('-', '');
   const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Parque Heredia//Admisiones//ES', 'BEGIN:VEVENT', `UID:matricula-${d}@parque-heredia`,
-    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${fin}`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART:${d}T140000Z`, `DTEND:${d}T150000Z`, // 9:00 a. m. en Colombia
     `SUMMARY:Llevar documentos a ${COLEGIO}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Preparar la carpeta de documentos', 'TRIGGER:-P1D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
