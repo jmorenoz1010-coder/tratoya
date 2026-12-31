@@ -101,8 +101,8 @@ html.viajando { overflow: hidden; }
 .lema__parche::after { content: ''; position: absolute; inset: .07em; border: 2px dashed rgb(255 255 255 / .55); border-radius: inherit; }
 .presenta__texto { max-width: 33em; margin-top: clamp(16px, 3svh, 28px); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.5; color: #dce8df; text-wrap: balance; }
 .presenta__botones { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 26px; margin-top: clamp(16px, 3svh, 28px); }
-.flecha { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; color: #fff; font-size: 17px; font-weight: 500; text-decoration: underline; text-underline-offset: 5px; }
-.flecha svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: baja 1.6s ease-in-out infinite alternate; }
+.presenta .pildora { gap: 12px; }
+.presenta .pildora svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: baja 1.6s ease-in-out infinite alternate; }
 @keyframes baja { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 .cosa { position: absolute; height: auto; user-select: none; filter: drop-shadow(0 16px 16px rgb(4 18 12 / .38)); animation: flota var(--v, 7s) ease-in-out infinite alternate; }
 .cosa--crayon { width: min(15vw, 24svh); left: 9vw; top: 13svh; }
