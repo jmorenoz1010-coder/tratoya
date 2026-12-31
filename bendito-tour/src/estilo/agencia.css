@@ -1,0 +1,92 @@
+/* /02 la agencia, la pantalla de las rutas (el cockpit) y /03 el método: todo sobre el mar fijo, que se va oscureciendo. */
+.agencia { position: relative; color: var(--espuma); min-height: 100svh; padding: 28svh 0 10svh; }
+.agencia__texto {
+  padding: 0 var(--margem); margin-top: calc(46 * var(--u)); max-width: calc(1350 * var(--u) + 2 * var(--margem));
+  font-size: calc(45 * var(--u)); line-height: 1.07; font-weight: 600; letter-spacing: -.021em; text-wrap: pretty;
+}
+.agencia__texto .linha { display: block; overflow: hidden; padding-block: .1em .04em; margin-block: -.1em -.04em; }
+.agencia__texto .linha > span { display: block; }
+
+/* la pantalla de las rutas: el puente de mando al atardecer, fijo durante una pantalla (el .tela es más alto que ella)
+   mientras la cámara entra despacio hacia la pantalla; la película pasa en la pantalla de la tableta de la foto (WebGL).
+   Arriba y abajo la foto se apaga en el mar oscuro que está detrás de la página. */
+.tela { position: relative; height: 190svh; }
+.tela__palco { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.tela__cena {
+  position: absolute; inset: 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent); mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+}
+.tela__foto {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco-x, 50%) var(--foco-y, 50%);
+  transform: scale(var(--zoom, 1)); transform-origin: var(--foco-x, 50%) var(--foco-y, 50%); transition: opacity 0s linear .5s;
+}
+.tela__gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s linear; }
+.tela-viva .tela__gl { opacity: 1; }
+.tela-viva .tela__foto { opacity: 0; }
+.tela__rotulo { position: absolute; left: var(--margem); top: calc(var(--margem) + 2px); z-index: 3; }
+/* sobre la pantalla de la foto (matrix3d, vía motion/tela.js): el área de clic y, sin WebGL, la proa y la lista adentro */
+.tela__tela { position: absolute; left: 0; top: 0; width: 1000px; height: 750px; transform-origin: 0 0; z-index: 2; cursor: none; overflow: hidden; background: #050909; }
+.tela-viva .tela__tela { background: none; }
+/* con el WebGL vivo, lo de aquí dentro desaparece de la vista (la lista sigue para lector de pantalla) y deja de moverse */
+.tela-viva .tela__tela > * { opacity: 0; pointer-events: none; }
+.tela-viva .tela__lista ul { animation: none; }
+.tela__proa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.85) contrast(1.05); }
+.tela__lista {
+  position: absolute; inset: 4% 0; overflow: hidden; display: flex; justify-content: center; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
+}
+.tela__lista ul {
+  text-align: center; font-size: 86px; line-height: 1.14; font-weight: 500; letter-spacing: -.012em;
+  color: rgba(238, 241, 236, .92); animation: destinos 46s linear infinite; text-shadow: 0 0 22px rgba(0, 0, 0, .42);
+}
+@keyframes destinos { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.reduzido .tela__lista ul { animation: none; }
+.tela__botao {
+  position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none;
+  background: var(--espuma); color: var(--abismo); padding: .62em .8em .58em; border-radius: 3px;
+  font-size: var(--rotulo); font-weight: 600; text-transform: uppercase; line-height: 1; white-space: nowrap;
+  translate: var(--x, 50%) var(--y, 50%); clip-path: inset(0 50% 0 50%); transition: clip-path .45s var(--expo);
+}
+.tela__palco.segue .tela__botao, .tela__botao:focus-visible { clip-path: inset(0 0 0 0); }
+.tela__botao:focus-visible { outline-offset: -4px; }   /* el anillo por dentro: el clip-path cortaría el de afuera */
+/* dentro de la etiqueta, el texto corre como una cinta */
+.tela__botao { width: 12.5em; overflow: hidden; }
+.tela__fita { display: flex; width: max-content; animation: fita 5.2s linear infinite; }
+.tela__fita > span { padding-right: .35em; white-space: nowrap; }
+@keyframes fita { to { transform: translateX(-50%); } }
+.reduzido .tela__fita { animation: none; }
+/* en táctil la etiqueta queda quieta justo debajo de la pantalla de la foto */
+.toque .tela__botao { translate: calc(var(--tela-x, 50vw) - 50%) calc(var(--tela-y, 70svh) + 4.2svh); clip-path: none; pointer-events: auto; min-height: 44px; display: flex; align-items: center; }
+.toque .tela__tela { cursor: auto; }
+
+/* /03 el método */
+.foco {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--vao);
+  padding: 24svh var(--margem) 30svh; color: var(--espuma);
+}
+/* en computadora el método mide una pantalla exacta: el /03 no se corta arriba cuando para y sube la primera operación */
+@media (min-width: 900px) {
+  .foco { min-height: 100svh; padding: calc(var(--margem) + 6svh) var(--margem) var(--margem); align-content: space-between; }
+  .foco__titulo-num, .foco__numeros { margin-top: clamp(32px, 10svh, 22svh); }
+}
+.foco .cabeca { grid-column: 1 / -1; padding: 0; display: contents; }
+.foco .cabeca__num { grid-column: 1; grid-row: 1; }
+.foco .cabeca__rotulo { grid-column: 4 / span 2; grid-row: 1; }
+.foco__textos { grid-column: 7 / span 4; grid-row: 1; display: grid; gap: 1.05em; font-size: max(15px, calc(17.5 * var(--u))); line-height: 1.26; font-weight: 500; text-transform: none; }
+.foco__titulo-num { grid-column: 4 / span 2; grid-row: 2; margin-top: 22svh; }
+.foco__numeros { grid-column: 7 / span 4; grid-row: 2; margin-top: 22svh; font-size: max(15px, calc(17.5 * var(--u))); font-weight: 500; }
+.foco__numero { display: flex; justify-content: space-between; gap: 1em; padding: .52em 0 .5em; border-top: 1px solid var(--linha); }
+.foco__numero:last-child { border-bottom: 1px solid var(--linha); }
+.foco__valor { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 899px) {
+  .agencia { padding-top: 22svh; }
+  .agencia__texto { font-size: calc(27 * var(--u)); line-height: 1.1; margin-top: calc(30 * var(--u)); }
+  .tela { height: 160svh; }
+  .foco { padding-top: 18svh; row-gap: calc(20 * var(--u)); }
+  .foco .cabeca__num { grid-column: 1; text-align: left; }
+  .foco .cabeca__rotulo { grid-column: 2 / span 3; text-align: right; }
+  .foco__textos { grid-column: 1 / -1; grid-row: 2; }
+  .foco__titulo-num { grid-column: 1 / -1; grid-row: 3; margin-top: 10svh; }
+  .foco__numeros { grid-column: 1 / -1; grid-row: 4; margin-top: 0; }
+}

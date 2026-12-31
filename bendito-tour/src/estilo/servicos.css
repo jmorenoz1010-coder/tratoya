@@ -1,0 +1,25 @@
+/* /05 servicios: la escena fija con las palabras gigantes sobre la niebla del puerto; el equipo sube por encima de ella. */
+.servicos { height: 100svh; overflow: clip; color: var(--espuma); background: #071618; isolation: isolate; }
+.servicos__fundo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+.servicos::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 70% at 50% 55%, rgba(4, 12, 13, 0), rgba(4, 12, 13, .55)); pointer-events: none; }
+.servicos .cabeca { position: absolute; top: var(--margem); left: 0; right: 0; z-index: 2; }
+.servicos__lista {
+  position: absolute; left: var(--margem); right: var(--margem); top: 50%; z-index: 2; translate: 0 -46%;
+  display: grid; justify-items: center; text-align: center;
+  font-size: var(--servico-tam, 10.6vw); line-height: 1.04; font-weight: 700; white-space: nowrap;
+}
+.servico { display: block; overflow: hidden; padding-top: .2em; margin-top: -.2em; padding-bottom: .12em; margin-bottom: -.12em; }
+.servico__palavra { display: inline-block; perspective: 3.4em; letter-spacing: -.03em; }
+.servico__palavra .l { display: inline-block; transform-origin: 50% 100%; will-change: transform; }
+.servico__palavra .base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+/* el WebGL (en computadora): la foto y las palabras con el efecto del cursor; aparece cuando sube y asume las palabras
+   cuando termina la entrada de las letras (las de texto desaparecen debajo de él, en el mismo lugar) */
+.servicos__gl { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s linear; }
+.servicos-vivo .servicos__gl { opacity: 1; }
+.servico__palavra { transition: opacity .35s linear; }
+.servicos-texto .servico__palavra { opacity: 0; }
+.servicos__conteudo { position: absolute; inset: 0; transform-origin: 50% 0; }
+
+@media (max-width: 899px) {
+  .servicos__lista { translate: 0 -42%; }
+}

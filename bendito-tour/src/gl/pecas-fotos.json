@@ -1,0 +1,21 @@
+{
+  "feitoPor": "arquivos/fonte/pecas/prepara-pecas.mjs",
+  "navio": {
+    "arquivo": "./img/navio.webp",
+    "foto": "navio-b:baixo",
+    "w": 1538,
+    "h": 380,
+    "casco": {
+      "x0": 0.0315,
+      "x1": 0.9681,
+      "meia": 0.3427
+    }
+  },
+  "aviao": {
+    "arquivo": "./img/aviao.webp",
+    "foto": "aviao-b",
+    "w": 689,
+    "h": 546,
+    "ocupa": 0.9295
+  }
+}

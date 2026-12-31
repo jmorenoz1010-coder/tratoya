@@ -1,0 +1,13 @@
+<!-- una operación (el vite.config.js repite este modelo para cada ítem de CASES en el config.js) -->
+<article class="capitulo case" data-case="%op:i%" %op:ancora% style="--foco:%op:foco%">
+  <section class="case__cena" aria-labelledby="case-%op:id%" data-cena>
+    %op:titulo%
+    <div class="case__fundo" data-recua><img class="case__foto" src="./img/cases/%op:id%.webp" alt="%op:alt%" width="1672" height="941" loading="%op:carga%" decoding="async" draggable="false"></div>
+    <span class="case__veu" aria-hidden="true"></span>
+    <span class="sombra" aria-hidden="true"></span>
+    <h3 class="case__nome grao-g" id="case-%op:id%" aria-label="%op:nome%">%op:letras%</h3>
+    <dl class="case__dados grao-p">%op:dados%</dl>
+    <p class="case__link grao-p">%op:link%</p>
+    <p class="case__conta grao-p" aria-hidden="true">%op:conta%</p>
+  </section>
+</article>

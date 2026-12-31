@@ -1,0 +1,49 @@
+/* El hero: la palabra gigante a todo el ancho, por encima del mar fijo (el canvas dibuja la palabra y el mar; el h1 de
+   texto queda invisible en su lugar, para lector de pantalla y para medir dónde cae cada letra). Alrededor: el símbolo
+   arriba, en el centro; las ciudades y el /01 arriba; la etiqueta y el eslogan abajo. */
+.hero { position: relative; height: 100svh; min-height: 480px; color: var(--espuma); }
+/* el encabezado ocupa todo el hero en dos filas: el símbolo arriba y la etiqueta y el eslogan al pie */
+.hero__topo {
+  position: absolute; top: var(--margem); bottom: var(--margem); left: 0; right: 0; z-index: 2; pointer-events: none;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: auto 1fr;
+  column-gap: var(--vao); align-items: end; padding: 0 var(--margem);
+}
+.hero__topo a { pointer-events: auto; }
+.hero__simbolo { grid-row: 1; grid-column: 1 / -1; justify-self: center; align-self: start; width: calc(46 * var(--u)); display: block; }
+.hero__simbolo svg { width: 100%; height: auto; display: block; }
+.hero__rotulo { grid-row: 2; grid-column: 3 / span 3; }
+.hero__chamada { grid-row: 2; grid-column: 7 / span 4; display: grid; gap: calc(15 * var(--u)); padding-right: calc(60 * var(--u)); }
+
+.hero__palavra {
+  position: absolute; left: var(--margem); right: var(--margem); top: 50%; z-index: 1;
+  translate: 0 -54%;
+  /* sin JS, un tamaño que hace que SALTMERE quepa en el ancho útil (el JS mide la palabra de verdad) */
+  font-size: var(--palavra-tam, calc((100vw - 2 * var(--margem)) * .189)); font-weight: 700; line-height: 1;
+  white-space: nowrap; text-align: center; color: var(--espuma);
+}
+.hero__palavra-txt { display: inline-block; letter-spacing: -.034em; }  /* el espaciado va en la propia palabra: `em` se mide en su tamaño */
+.hero__palavra .l { display: inline-block; }
+.hero__palavra .base { display: inline-block; width: 0; height: 0; vertical-align: baseline; }
+/* con el mar encendido, quien dibuja la palabra es el canvas */
+.mar-vivo .hero__palavra-txt { opacity: 0; }
+.abrindo .hero__palavra-txt { opacity: 0; }
+
+/* las ciudades arriba, a la izquierda; el /01 arriba, a la derecha, dos columnas antes del margen (el botón de
+   cotización, fijo en la esquina, queda en ese final de línea) */
+.hero__role { position: absolute; left: var(--margem); top: var(--margem); z-index: 2; }
+.hero__role .l { display: inline-block; }
+.hero__num {
+  position: absolute; top: var(--margem); z-index: 2;
+  right: calc(var(--margem) + (100% - 2 * var(--margem) - 11 * var(--vao)) / 12 * 2 + 2 * var(--vao));
+}
+
+@media (max-width: 899px) {
+  .hero { height: 100svh; }
+  /* en el celular: el símbolo arriba, en el centro; el eslogan al pie, encima del botón de cotización (fijo abajo) */
+  .hero__topo { bottom: calc(var(--margem) + 44px + 18 * var(--u) + env(safe-area-inset-bottom, 0px)); }
+  .hero__simbolo { width: calc(34 * var(--u)); }
+  .hero__rotulo { display: none; }
+  .hero__chamada { grid-column: 1 / span 4; padding-right: 18%; }
+  .hero__role, .hero__num { display: none; }
+  .hero__palavra { translate: 0 -46%; }
+}

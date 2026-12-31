@@ -1,0 +1,42 @@
+/* /04 operaciones: cada destino es un capítulo a pantalla completa. La foto sube por encima del anterior, que retrocede
+   y se oscurece; el nombre entra letra por letra desde dentro de la línea y los datos quedan al pie. */
+.case { --cena: 100svh; }
+.case__cena { height: 100svh; overflow: clip; background: #081416; color: var(--espuma); isolation: isolate; }
+.case__fundo { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 60%; }
+.case__foto { width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 50% 50%); }
+.case__veu {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(2, 8, 9, .62), rgba(2, 8, 9, 0) 32%),
+    linear-gradient(to bottom, rgba(2, 8, 9, .46), rgba(2, 8, 9, 0) 23%),
+    radial-gradient(110% 70% at 0% 0%, rgba(2, 8, 9, .42), rgba(2, 8, 9, 0) 62%);
+}
+
+.case__nome {
+  position: absolute; left: calc(var(--margem) - .04em); top: calc(var(--margem) + 8 * var(--u)); z-index: 2;
+  display: flex; overflow: hidden; padding-top: .22em; margin-top: -.22em; padding-bottom: .04em;
+  font-size: calc(184 * var(--u)); line-height: .98; font-weight: 700; letter-spacing: -.028em; white-space: nowrap;
+}
+.case__letra { display: inline-block; will-change: transform; }
+.case__dados {
+  position: absolute; left: var(--margem); bottom: var(--margem); z-index: 2; right: calc(var(--margem) + 15em);
+  display: flex; flex-wrap: wrap; column-gap: calc(42 * var(--u)); row-gap: .5em;
+}
+.case__dado { display: flex; gap: .55em; }
+.case__dado dt, .case__dado dd { margin: 0; }
+.case__dado dt { color: var(--espuma-2); }
+.case__link { position: absolute; right: var(--margem); bottom: var(--margem); z-index: 2; }
+.case__link a { display: inline-flex; gap: .4em; }
+.case__link a::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.3em; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--expo); }
+@media (hover: hover) and (pointer: fine) { .case__link a:hover::after { transform: scaleX(1); transform-origin: left; } }
+.case__link .corte { position: relative; overflow: visible; }
+.case__conta { position: absolute; right: var(--margem); top: calc(var(--margem) + 3.2em); z-index: 2; color: rgba(238, 241, 236, .8); }
+
+@media (max-width: 899px) {
+  .case__cena { height: 100svh; }
+  .case__nome { font-size: min(calc(76 * var(--u)), var(--nome-max, 99vw)); top: calc(var(--margem) + 20 * var(--u)); }
+  .case__dados { right: var(--margem); bottom: calc(var(--margem) + 74 * var(--u)); flex-direction: column; row-gap: .42em; }
+  .case__link { left: var(--margem); right: auto; bottom: calc(var(--margem) + 44 * var(--u)); }
+  .case__link a { min-height: 44px; align-items: center; margin-block: calc((1.12em - 44px) / 2); }
+  .case__conta { top: auto; bottom: calc(var(--margem) + 44 * var(--u)); }
+}

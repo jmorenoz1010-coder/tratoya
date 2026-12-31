@@ -1,0 +1,132 @@
+/* Tokens, base y las piezas que se repiten (etiqueta, corte de línea, capítulo, grano).
+   Dos unidades: --u acompaña la pantalla (las escenas: hero, operaciones, servicios, equipo, pie de página) y --su es
+   la de sitio (1 px de diseño es 1 px real de 1280 de ancho para arriba y se encoge por debajo). Cuadrícula de 12
+   columnas en la computadora y 4 en el celular. */
+:root {
+  --abismo: #040c0d;
+  --mar: #0a2a2c;
+  --espuma: #eef1ec;
+  --espuma-2: rgba(238, 241, 236, .64);
+  --espuma-3: rgba(238, 241, 236, .4);
+  --linha: rgba(238, 241, 236, .17);
+  --sinal: #ff5a26;          /* el naranja de señalización de los contenedores: solo foco, cursor y uno que otro detalle */
+  --fonte: 'Instrument Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+  --u: min(100vw / 1440, 1.45px);
+  --su: min(1px, 100vw / 1280);
+  --margem: max(16px, calc(21 * var(--u)));
+  --vao: calc(13 * var(--u));
+  --cols: 12;
+  --rotulo: clamp(12px, calc(13.2 * var(--u)), 19px);
+  --segura: 24svh;           /* cuánto queda quieto cada capítulo antes de que suba el siguiente */
+  --expo: cubic-bezier(.16, 1, .3, 1);
+  --quart: cubic-bezier(.25, 1, .5, 1);
+}
+@media (max-width: 899px) {
+  :root { --u: min(100vw / 390, 1.6px); --su: min(1px, 100vw / 390); --cols: 4; --margem: calc(16 * var(--u)); --vao: calc(12 * var(--u)); --rotulo: clamp(11px, calc(11.5 * var(--u)), 14px); --segura: 14svh; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--abismo); color: var(--espuma); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; font-family: var(--fonte); font-size: calc(17 * var(--su)); line-height: 1.35; font-weight: 500;
+  background: var(--abismo); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+p, h1, h2, h3, ul, dl, dd, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--sinal); color: var(--abismo); }
+:focus-visible { outline: 2px solid var(--sinal); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pular { position: fixed; left: 12px; top: -64px; z-index: 95; background: var(--espuma); color: var(--abismo); padding: 10px 14px; font-size: 15px; }
+.pular:focus { top: 12px; }
+.filtros { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* la etiqueta: mayúsculas pequeñas, la voz de la marca arriba de cada sección */
+.rotulo, .cabeca, .hero__topo, .hero__role, .hero__num, .cta-fixo, .tela__rotulo, .foco__titulo-num, .case__dados, .case__link, .case__conta, .pessoa__ficha, .rodape__mapa, .rodape__pe, .filme__barra {
+  font-size: var(--rotulo); line-height: 1.12; font-weight: 600; text-transform: uppercase; letter-spacing: .004em;
+}
+
+/* la línea de etiquetas de cada sección: número a la izquierda, nombre en el medio, lema más a la derecha */
+.cabeca { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--vao); padding: 0 var(--margem); }
+.cabeca__num { grid-column: 1; }
+.cabeca__rotulo { grid-column: 4 / span 2; font: inherit; }
+.cabeca__lema { grid-column: 8 / span 3; }
+@media (max-width: 899px) {
+  .cabeca__num { grid-column: 4; grid-row: 1; text-align: right; }
+  .cabeca__rotulo { grid-column: 1 / span 3; grid-row: 1; }
+  .cabeca__lema { display: none; }
+}
+
+/* corte de línea: el texto sube desde dentro de su propia línea (el JS pone y quita el desplazamiento) */
+.corte { display: block; overflow: hidden; padding-block: .14em .06em; margin-block: -.14em -.06em; }
+.corte > span { display: block; will-change: transform; }
+
+/* el grano en las letras (filtros SVG de filtros.html). Lo activa el JS fuera de Safari, donde el filtro pesa y difumina */
+.filtros-on .grao-p { filter: url(#grao-p); }
+.filtros-on .grao-m { filter: url(#grao-m); }
+.filtros-on .grao-g { filter: url(#grao-g); }
+/* en el celular las palabras grandes son más pequeñas: el filtro grande las deformaría demasiado */
+@media (max-width: 899px) { .filtros-on .grao-g { filter: url(#grao-m); } }
+/* en WebKit, la máscara de ruido perfora la tinta con puntitos (el tamaño de la baldosa crece con el texto) */
+.grao-mascara .grao-p, .grao-mascara .grao-m, .grao-mascara .grao-g {
+  -webkit-mask-image: url('/img/grao-mascara.png'); mask-image: url('/img/grao-mascara.png');
+  -webkit-mask-size: 130px 130px; mask-size: 130px 130px;
+}
+.grao-mascara .grao-m { -webkit-mask-size: 160px 160px; mask-size: 160px 160px; }
+.grao-mascara .grao-g { -webkit-mask-size: 210px 210px; mask-size: 210px 210px; }
+
+/* capítulos: la sección queda fija, se sostiene un poco y la siguiente sube encima */
+.capitulo { position: relative; margin-bottom: -100svh; }
+.capitulo::after { content: ''; display: block; height: calc(var(--segura) + 100svh); }
+.capitulo > section { position: sticky; top: min(0px, calc(100svh - var(--alto, 100svh))); }
+
+/* el mar fijo detrás del hero y de la agencia */
+.mar { position: fixed; inset: 0; z-index: 0; height: 100lvh; background: var(--abismo); }
+.mar__foto, .mar__gl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mar__foto { object-fit: cover; opacity: .9; }
+.mar__gl { opacity: 0; transition: opacity .6s linear; }
+.mar-vivo .mar__gl { opacity: 1; }
+.mar-vivo .mar__foto { visibility: hidden; transition: visibility 0s linear .6s; }
+.mar-coberto .mar { visibility: hidden; }
+main, .rodape { position: relative; z-index: 1; }
+
+/* el botón de cotización fijo en la esquina */
+.cta-fixo { position: fixed; top: var(--margem); right: var(--margem); z-index: 80; color: var(--espuma); text-shadow: 0 0 14px rgba(0, 0, 0, .45); transition: opacity .35s linear, visibility 0s; }
+.cta-fixo .corte > span { transition: transform .5s var(--expo); }
+@media (hover: hover) and (pointer: fine) {
+  .cta-fixo:hover .corte > span { transform: translateY(-.08em); }
+  .cta-fixo:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+.cta-fixo::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.28em; height: 1.5px; background: currentColor; transform: scaleX(0); transform-origin: right; transition: transform .5s var(--expo); }
+.cta-sumido .cta-fixo { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, .35s; }
+@media (max-width: 899px) {
+  .cta-fixo { top: auto; bottom: calc(var(--margem) + env(safe-area-inset-bottom, 0px)); right: var(--margem); background: var(--espuma); color: var(--abismo); text-shadow: none; padding: .9em 1.1em; border-radius: 4px; min-height: 44px; display: inline-flex; align-items: center; }
+  .cta-fixo::after { display: none; }
+}
+
+/* grano de película por encima de todo: la baldosa cambia de lugar unos 11 cuadros por segundo */
+.grao {
+  position: fixed; inset: -140px; z-index: 85; pointer-events: none;
+  background: url('/img/grao.png') 0 0 / 210px 210px repeat;
+  animation: grao .9s steps(1) infinite; opacity: .3; mix-blend-mode: soft-light;
+}
+@keyframes grao {
+  0% { transform: translate(0, 0); } 10% { transform: translate(-43px, 19px); } 20% { transform: translate(57px, -61px); }
+  30% { transform: translate(-79px, 13px); } 40% { transform: translate(17px, 67px); } 50% { transform: translate(-61px, -37px); }
+  60% { transform: translate(88px, 29px); } 70% { transform: translate(-27px, -83px); } 80% { transform: translate(71px, 53px); }
+  90% { transform: translate(-91px, -19px); }
+}
+.reduzido .grao { animation: none; }
+
+/* la entrada: hasta que el mar forme la palabra, el contenido del hero queda oculto */
+.abrindo .hero__topo, .abrindo .hero__role, .abrindo .hero__num, .abrindo .cta-fixo { visibility: hidden; }
+
+/* la sombra que oscurece la sección cubierta mientras sube la siguiente (el JS anima la opacidad) */
+.sombra { position: absolute; inset: 0; background: #020607; opacity: 0; pointer-events: none; z-index: 6; }
+[data-recua] { transform-origin: 50% 40%; }
+/* las líneas de un párrafo partido por el JS (revela.js): cada una sube desde dentro de sí misma */
+[data-linhas] .linha { display: block; overflow: hidden; padding-block: .12em .05em; margin-block: -.12em -.05em; }
+[data-linhas] .linha > span { display: block; }
