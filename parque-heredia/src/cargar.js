@@ -54,7 +54,7 @@ $('[data-archivo]').addEventListener('change', async (e) => {
 $('[data-columnas]').addEventListener('change', (e) => { ajustes[e.target.dataset.k] = e.target.value; revisa(); });
 
 function revisa() {
-  const { filas, errores, avisos, resumen, columnas, elegidas } = lee(hojas, ajustes);
+  const { filas, errores, avisos, choques, repetidas, resumen, columnas, elegidas } = lee(hojas, ajustes);
   listas = filas;
   // títulos para corregir a mano: los reconocidos y, si no se reconoció ninguno, los de las primeras filas
   const opciones = new Map(columnas);
@@ -70,9 +70,11 @@ function revisa() {
     <p class="total"><b>${estudiantes.toLocaleString('es-CO')}</b> estudiantes admitidos</p>
     ${vacias.length ? `<p class="problemas"><b>Ojo:</b> de ${vacias.length === 1 ? 'esta hoja' : 'estas hojas'} no se leyó a nadie: ${vacias.map((r) => esc(r.hoja)).join(', ')}. ¿Tiene columnas de documento y nombre?</p>` : ''}
     ${errores.length ? `<details class="problemas"><summary><b>${errores.length} ${errores.length === 1 ? 'fila no se puede' : 'filas no se pueden'} publicar.</b> Ver cuáles</summary><ul>${errores.slice(0, 300).map(([h, n, m]) => `<li>${esc(h)}, fila ${n}: ${esc(m)}</li>`).join('')}</ul></details>` : ''}
+    ${choques.length ? `<div class="problemas"><b>${choques.length === 1 ? 'Un documento está' : `${choques.length} veces hay un documento`} con dos nombres distintos. Revísalo antes de publicar:</b>${choques.slice(0, 50).map(({ doc, a, b }) => `<p class="choque"><strong>${esc(doc)}</strong><br>${esc(a.nombre)} <small>${esc(a.donde)}</small><br>${esc(b.nombre)} <small>${esc(b.donde)}</small></p>`).join('')}<p>Si son dos estudiantes, uno tiene mal el número y su familia no lo encontrará. Si es el mismo escrito distinto, no hay problema.</p></div>` : ''}
     <div class="tabla"><h3>Por hoja del Excel</h3><ul>${resumen.map((r) => `<li><span>${esc(r.hoja)}</span><b>${r.listas}${r.leidas > r.listas ? ` de ${r.leidas}` : ''}</b></li>`).join('')}</ul></div>
     ${grados.length ? `<div class="tabla"><h3>Por grado</h3><ul>${grados.map(([g, n]) => `<li><span>${g}</span><b>${n}</b></li>`).join('')}</ul></div>` : ''}
     ${avisos.length ? `<div class="problemas leve"><ul>${avisos.slice(0, 30).map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
+    ${repetidas.length ? `<details class="problemas leve"><summary>${repetidas.length} ${repetidas.length === 1 ? 'fila repetida: cuenta' : 'filas repetidas: cuentan'} una sola vez. Ver cuáles</summary><ul>${repetidas.slice(0, 200).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}
     ${filas.length ? `<h3>Así quedaron los primeros</h3><ul class="muestra">${filas.slice(0, 4).map((f) => `<li>${esc(f.nombre)}<small>${esc(f.documento)}${f.nivel === null ? '' : ` · ${GRADOS[f.nivel]}`}${f.nacimiento ? ` · nació el ${f.nacimiento.split('-').reverse().join('/')}` : ''}</small></li>`).join('')}</ul>` : ''}`;
   publicar.disabled = !filas.length;
   publicar.textContent = filas.length ? `Publicar ${estudiantes.toLocaleString('es-CO')} estudiantes` : 'No hay nada para publicar';

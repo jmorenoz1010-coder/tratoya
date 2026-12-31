@@ -50,3 +50,10 @@ test('columna corregida a mano y no admitidos explícitos', () => {
   const [f] = lee([['x', t]], { documento: 'COD', completo: 'QUIEN' }).filas;
   assert.equal(f.apellidos, 'MARRUGO DÍAZ ANA'); assert.equal(f.estado, 'no_admitido');
 });
+test('un documento con dos nombres y filas repetidas dicen dónde están', () => {
+  const t = ['Documento', 'Nombre completo'];
+  const r = lee([['CUARTO', [t, [11111111, 'ANA PAZ'], [11111111, 'ANA PAZ']]], ['QUINTO', [t, [11111111, 'LEO RUIZ']]]]);
+  assert.equal(r.filas.length, 2);
+  assert.deepEqual(r.choques, [{ doc: '11111111', a: { quien: 'ANAPAZ', nombre: 'Ana Paz', donde: 'CUARTO, fila 2' }, b: { nombre: 'Leo Ruiz', donde: 'QUINTO, fila 2' } }]);
+  assert.deepEqual(r.repetidas, ['Ana Paz (11111111): CUARTO, fila 2 y CUARTO, fila 3']);
+});

@@ -93,7 +93,8 @@ export const llaveTitulo = titulo;
  */
 export function lee(hojas, ajustes = {}) {
   const filas = [], errores = [], avisos = [], resumen = [], columnas = new Map(), vistas = new Set(), dueno = new Map();
-  let sinFecha = 0, repetidas = 0, sinGrado = 0, previa = null, primera = null;
+  const choques = [], repetidas = [];
+  let sinFecha = 0, sinGrado = 0, previa = null, primera = null;
   for (const [hoja, tabla] of hojas) {
     const r = { hoja, leidas: 0, listas: 0 };
     let c = null, grado = nivel(hoja.replace(/^\D*hoja\s*\d+$|^sheet\s*\d+$/i, '').replace(/\b20\d\d\b/g, '')), heredado = null;
@@ -133,9 +134,10 @@ export function lee(hojas, ajustes = {}) {
       const nacimiento = fecha(v('nacimiento'));
       const llave = [doc, g, e].join('|'), quien = titulo(apellidos);
       r.listas++;
-      if (vistas.has(llave) && dueno.get(doc) === quien) { repetidas++; return; }
-      if (dueno.has(doc) && dueno.get(doc) !== quien) avisos.push(`${hoja}, fila ${i + 1}: el documento ${doc} ya aparece con otro nombre.`);
-      vistas.add(llave); if (!dueno.has(doc)) dueno.set(doc, quien);
+      const antes = dueno.get(doc), aqui = `${hoja}, fila ${i + 1}`;
+      if (vistas.has(llave) && antes.quien === quien) { repetidas.push(`${nombre} (${doc}): ${antes.donde} y ${aqui}`); return; }
+      if (antes && antes.quien !== quien) choques.push({ doc, a: antes, b: { nombre, donde: aqui } });
+      vistas.add(llave); if (!antes) dueno.set(doc, { quien, nombre, donde: aqui });
       if (!nacimiento) sinFecha++;
       if (g === null) sinGrado++;
       filas.push({ documento: doc, nombre: nombre.slice(0, 160), apellidos: apellidos.slice(0, 160), nacimiento, nivel: g, estado: e });
@@ -145,10 +147,9 @@ export function lee(hojas, ajustes = {}) {
   }
   const no = filas.filter((f) => f.estado === 'no_admitido').length;
   if (no) avisos.unshift(`${no} filas dicen claramente que NO fueron admitidos en la columna de resultado.`);
-  if (repetidas) avisos.push(`${repetidas} filas repetidas: cuentan una sola vez.`);
   if (sinGrado) avisos.push(`${sinGrado} sin un grado reconocido: verán que fueron admitidos, sin decir el curso.`);
   if (sinFecha) avisos.push(`${sinFecha} sin fecha de nacimiento: verán "Tarjeta de identidad, si tiene 7 años o más".`);
-  return { filas, errores, avisos, resumen, columnas, elegidas: primera ? Object.fromEntries(Object.entries(primera.c).map(([k, i]) => [k, titulo(primera.f[i])])) : {} };
+  return { filas, errores, avisos, choques, repetidas, resumen, columnas, elegidas: primera ? Object.fromEntries(Object.entries(primera.c).map(([k, i]) => [k, titulo(primera.f[i])])) : {} };
 }
 
 export function csv(t) {
