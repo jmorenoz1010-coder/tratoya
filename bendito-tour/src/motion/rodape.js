@@ -9,7 +9,7 @@ import { reduzido, toque, aoMudarLargura } from './util.js';
 const LARGURA = 0.985;
 const NOITE = 0.5;
 const FORMA_DUR = 2.5;     // la palabra del pie de página creciendo desde el medio la primera vez
-const CENA = { navioY: 0.62, navioYEmPe: 0.47, navioFase: 0.56 };   // el barco pasa arriba de la palabra, en otro punto de la vuelta
+const CENA = { navioY: 0.62, navioYEmPe: 0.47, navioFase: 0.3 };   // el barco pasa arriba de la palabra, en otro punto de la vuelta
 
 export function iniciaRodape() {
   const raiz = document.documentElement;

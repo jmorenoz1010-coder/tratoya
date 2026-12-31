@@ -1,18 +1,18 @@
 {
   "navio": {
     "arquivo": "./img/villa-cenital.webp",
-    "w": 1560,
-    "h": 536,
+    "w": 1820,
+    "h": 660,
     "casco": {
-      "x0": 0.082,
-      "x1": 0.9777,
-      "meia": 0.435
+      "x0": 0.0527,
+      "x1": 0.9643,
+      "meia": 0.336
     }
   },
   "aviao": {
     "arquivo": "./img/villa-cenital.webp",
-    "w": 1560,
-    "h": 536,
-    "ocupa": 0.9555
+    "w": 1820,
+    "h": 660,
+    "ocupa": 0.9116
   }
 }

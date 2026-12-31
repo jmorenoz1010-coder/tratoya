@@ -54,17 +54,18 @@ const PARALAXE = 0.3;             // el mar se mueve el 30% del scroll (la palab
 const DPR_MAX = 1.5;
 const DPR_TOQUE = 1.2;
 const DORME = 2500;               // ms sin interacción hasta que el bucle se duerma, con movimiento reducido
+// El Villa navega hacia la izquierda, como en su foto: así el nombre del toldo se lee al derecho.
 // el barco: el casco ocupa esta fracción del ancho (en vertical, la otra) y cruza de lado a lado en el período, con una
 // vuelta larga fuera de la pantalla para que la estela salga entera antes de recomenzar; si la foto llega con la
 // apertura ya en marcha, aparece en tantos segundos
-const NAVIO = { casco: 0.15, cascoEmPe: 0.33, periodo: 46, de: -0.2, ate: 1.9, rumo: 0.045, surge: 0.9 };
+const NAVIO = { casco: 0.125, cascoEmPe: 0.27, periodo: 46, de: 1.2, ate: -0.9, rumo: 0.045, surge: 0.9 };
 // el avión: una pasada cada tanto, rápida, con la sombra menor y desplazada en el mar (el sol está arriba a la derecha)
 const AVIAO = { primeira: 6.5, intervalo: [16, 27], duracao: 4.3, comprimento: 0.12, comprimentoEmPe: 0.34, sombra: [-0.045, -0.075], sombraEscala: 0.86 };
 // en el hero el avión pasa cerca de la cámara: grande (el largo en fracción del ancho de pantalla), rápido, desenfocado
 // (la cámara enfoca el mar, allá abajo) y por encima de la palabra; su sombra cae lejos en el mar, fuera del cuadro
 const PERTO = { primeira: 8.5, intervalo: [21, 33], duracao: 2.35, comprimento: 0.6, comprimentoEmPe: 1.3, desfoque: 1.25, obturador: 0.55 };
-// la pasada de la apertura del hero: las alas cubren 1.45 veces la pantalla (la altura en horizontal, el ancho en vertical) y tarda tanto
-const REVELA = { cobre: 0.86, cobreEmPe: 1.22, duracao: 3.4 };
+// la pasada de la apertura del hero: la manga del bote ocupa esta parte de la pantalla (del alto en horizontal, del ancho en vertical) y tarda tanto
+const REVELA = { cobre: 0.42, cobreEmPe: 0.62, duracao: 3.4 };
 
 // las fotos de las piezas, descargadas y decodificadas una sola vez (el hero y el pie de página suben la misma imagen
 // cada uno a su GL)
@@ -841,13 +842,13 @@ export function criaMar(canvas, { foto, palavra, noite = 0, fixo = false, movime
     const x = NAVIO.de + (NAVIO.ate - NAVIO.de) * s;                 // el centro del barco, en fracción del ancho
     const y = (A < 1 ? navioYEmPe : navioY) + (x - 0.5) * A * Math.tan(NAVIO.rumo);
     const lod = Math.max(0, Math.log2(navio.w / Math.max(1, comp * estado.h)));
-    return { q: [x * A, y, comp, larg], dir: [Math.cos(NAVIO.rumo), Math.sin(NAVIO.rumo)], lod, esteira: 1 - suave(0.86, 0.995, s) };
+    return { q: [x * A, y, comp, larg], dir: [-Math.cos(NAVIO.rumo), -Math.sin(NAVIO.rumo)], lod, esteira: 1 - suave(0.86, 0.995, s) };
   }
 
   // sortea una pasada: de qué lado, a qué altura y hacia dónde (cerca de la cámara cruza el centro de la pantalla,
   // de lado a lado)
   function passaAviao() {
-    const daEsquerda = Math.random() < 0.6;
+    const daEsquerda = false;
     let y0, y1, fora;
     if (aviaoPerto) {
       const A = estado.aspecto;
@@ -877,7 +878,7 @@ export function criaMar(canvas, { foto, palavra, noite = 0, fixo = false, movime
 
   /**
    * La pasada de la apertura: el avión cruza una vez, grande, con el cuerpo en el centro de la palabra (en horizontal,
-   * de izquierda a derecha; en vertical, de abajo hacia arriba), y la palabra aparece por donde pasa. Devuelve el
+   * de derecha a izquierda; en vertical, de abajo hacia arriba), y la palabra aparece por donde pasa. Devuelve el
    * camino en px de CSS del canvas (eje y hacia abajo), el largo del avión y la duración, para que la página revele el
    * resto por donde ya pasó.
    */
@@ -889,8 +890,8 @@ export function criaMar(canvas, { foto, palavra, noite = 0, fixo = false, movime
     if (A >= 1) {
       const y = estado.faixa[0] / estado.cssH;                       // el centro de la palabra (alturas, eje y arriba)
       const fora = (comp / 2) / A + folga;
-      de = [-fora, y];
-      ate = [1 + fora, y];
+      de = [1 + fora, y];
+      ate = [-fora, y];
     } else {
       de = [0.5, -(comp / 2) - folga];
       ate = [0.5, 1 + comp / 2 + folga];
@@ -918,7 +919,7 @@ export function criaMar(canvas, { foto, palavra, noite = 0, fixo = false, movime
     const porQuadro = (n / dur) / 60;                                  // alturas de pantalla por cuadro
     return {
       q: [de[0] + d[0] * s, de[1] + d[1] * s, comp, larg],
-      dir: [d[0] / n, d[1] / n], lod, espelha: d[0] < 0 ? 1 : 0, borra: (porQuadro * AV.obturador) / comp,
+      dir: [d[0] / n, d[1] / n], lod, espelha: 0, borra: (porQuadro * AV.obturador) / comp,
     };
   }
 
